@@ -100,13 +100,17 @@
     <!-- PLAN FORM CARD (One Screen) -->
     <section id="planner-card" class="bg-white rounded-3xl shadow-2xl p-5 sm:p-8 border border-white/60">
 
-      <!-- 1. Who's Coming -->
-      <div class="mb-6">
-        <label class="block text-sm font-bold uppercase tracking-wider text-purple-600 mb-2.5">
-          1. Who’s coming? 🧳
-        </label>
-        <div id="group-buttons" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <!-- Populated cleanly via JS -->
+      <!-- 1. Who's Coming Along -->
+      <div class="mb-7">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="flex-1 h-px bg-gradient-to-r from-transparent to-purple-200"></div>
+          <label class="text-xs sm:text-sm font-extrabold uppercase tracking-widest text-purple-600 text-center">
+            1. Who’s Coming Along 🧳
+          </label>
+          <div class="flex-1 h-px bg-gradient-to-l from-transparent to-purple-200"></div>
+        </div>
+        <div id="group-buttons" class="flex flex-wrap items-start justify-center gap-4 sm:gap-7">
+          <!-- Populated cleanly via JS with AI animated circular portraits -->
         </div>
       </div>
 
@@ -452,10 +456,11 @@
     const ANTHROPIC_API_KEY = window.TRIPCRAFT_API_KEY || '';
 
     const TRAVEL_GROUPS = [
-      { id: 'Couple', emoji: '💕', activeClass: 'from-rose-500 to-pink-500 text-white border-transparent shadow-lg' },
-      { id: 'Family', emoji: '👨‍👩‍👧‍👦', activeClass: 'from-amber-500 to-orange-500 text-white border-transparent shadow-lg' },
-      { id: 'Friends', emoji: '🎉', activeClass: 'from-indigo-500 to-purple-600 text-white border-transparent shadow-lg' },
-      { id: 'Solo', emoji: '🎒', activeClass: 'from-emerald-500 to-teal-500 text-white border-transparent shadow-lg' }
+      { id: 'Couple', emoji: '💕', image: './images/couple.jpg', ringColor: 'ring-pink-500 shadow-pink-200', badgeColor: 'bg-pink-500' },
+      { id: 'Family', emoji: '👨‍👩‍👧‍👦', image: './images/family.jpg', ringColor: 'ring-orange-500 shadow-orange-200', badgeColor: 'bg-orange-500' },
+      { id: 'Friends', emoji: '🎉', image: './images/friends.jpg', ringColor: 'ring-purple-600 shadow-purple-200', badgeColor: 'bg-purple-600' },
+      { id: 'Solo', emoji: '🎒', image: './images/solo.jpg', ringColor: 'ring-teal-500 shadow-teal-200', badgeColor: 'bg-teal-500' },
+      { id: 'Seniors', emoji: '🌟', image: './images/seniors.jpg', ringColor: 'ring-amber-500 shadow-amber-200', badgeColor: 'bg-amber-500' }
     ];
 
     const DESTINATIONS = [
@@ -695,17 +700,28 @@
     function renderGroupButtons() {
       el.groupButtons.innerHTML = TRAVEL_GROUPS.map((g) => {
         const isSelected = state.group === g.id;
-        const classes = isSelected
-          ? `bg-gradient-to-r ${g.activeClass}`
-          : 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200';
+        const ringClass = isSelected
+          ? `ring-4 ${g.ringColor} scale-105 shadow-xl`
+          : 'ring-2 ring-slate-200 opacity-90 hover:opacity-100 hover:ring-pink-300';
+        const labelClass = isSelected
+          ? 'text-purple-700 font-extrabold'
+          : 'text-slate-700 font-bold';
+
         return `
           <button
             type="button"
             data-group="${g.id}"
-            class="hover-lift flex items-center justify-center gap-2 py-3 px-4 rounded-2xl border-2 font-bold text-sm sm:text-base cursor-pointer ${classes}"
+            class="hover-lift group flex flex-col items-center gap-2 cursor-pointer focus:outline-none"
           >
-            <span class="text-lg">${g.emoji}</span>
-            <span>${g.id}</span>
+            <div class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-full p-0.5 bg-gradient-to-br from-orange-400 via-pink-500 to-purple-600 transition-all duration-200 ${ringClass}">
+              <img
+                src="${g.image}"
+                alt="${g.id}"
+                class="w-full h-full rounded-full object-cover bg-white group-hover:scale-105 transition-transform duration-300"
+              />
+              ${isSelected ? `<span class="absolute -bottom-0.5 -right-0.5 w-6 h-6 rounded-full ${g.badgeColor} text-white text-xs font-extrabold flex items-center justify-center ring-2 ring-white shadow">✓</span>` : ''}
+            </div>
+            <span class="text-sm sm:text-base tracking-tight ${labelClass}">${g.id}</span>
           </button>
         `;
       }).join('');
