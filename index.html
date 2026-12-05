@@ -240,36 +240,18 @@
             </div>
           </div>
 
-          <!-- Budget per person in INR -->
+          <!-- Fixed Package Budget Tiers (No manual editing) -->
           <div class="bg-gradient-to-br from-purple-50 to-fuchsia-50 border border-purple-200/80 rounded-2xl p-4 flex flex-col justify-between">
-            <label for="budget-input" class="block text-xs font-extrabold uppercase tracking-wider text-purple-600 mb-2">
-              3. Budget / Person (INR) 💰
-            </label>
-            <div class="relative flex items-center">
-              <span class="absolute left-3.5 text-lg font-extrabold text-purple-600">₹</span>
-              <input
-                id="budget-input"
-                type="number"
-                min="10000"
-                step="5000"
-                value="65000"
-                class="w-full pl-9 pr-4 py-2 rounded-xl border-2 border-purple-200 bg-white font-extrabold text-lg text-slate-800 focus:outline-none focus:border-purple-500 transition"
-                placeholder="65000"
-              />
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs font-extrabold uppercase tracking-wider text-purple-600">
+                3. Package Tier (Fixed / Person) 💰
+              </label>
+              <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">
+                🔒 Fixed Price
+              </span>
             </div>
-            <div class="grid grid-cols-4 gap-1.5 mt-2.5">
-              <button type="button" data-budget="35000" class="budget-preset text-[11px] font-extrabold py-1.5 rounded-lg bg-white border border-purple-200 text-purple-700 hover:bg-purple-600 hover:text-white transition cursor-pointer">
-                ₹35k
-              </button>
-              <button type="button" data-budget="65000" class="budget-preset text-[11px] font-extrabold py-1.5 rounded-lg bg-white border border-purple-200 text-purple-700 hover:bg-purple-600 hover:text-white transition cursor-pointer">
-                ₹65k
-              </button>
-              <button type="button" data-budget="100000" class="budget-preset text-[11px] font-extrabold py-1.5 rounded-lg bg-white border border-purple-200 text-purple-700 hover:bg-purple-600 hover:text-white transition cursor-pointer">
-                ₹1L
-              </button>
-              <button type="button" data-budget="150000" class="budget-preset text-[11px] font-extrabold py-1.5 rounded-lg bg-white border border-purple-200 text-purple-700 hover:bg-purple-600 hover:text-white transition cursor-pointer">
-                ₹1.5L
-              </button>
+            <div id="budget-tier-cards" class="space-y-1.5">
+              <!-- Populated dynamically from Crew + Destination + Nights -->
             </div>
           </div>
         </div>
@@ -1644,6 +1626,7 @@
       destination: 'Bali',
       destFilter: 'All',
       nights: 5,
+      budgetTier: 'comfortable',
       budgetInr: 65000,
       interests: ['Beaches', 'Food', 'Relaxation'],
       departureHub: 'DEL',
@@ -1680,7 +1663,7 @@
       destinationGrid: document.getElementById('destination-grid'),
       nightsPills: document.getElementById('nights-pills'),
       nightsDisplay: document.getElementById('nights-display'),
-      budgetInput: document.getElementById('budget-input'),
+      budgetTierCards: document.getElementById('budget-tier-cards'),
       interestsContainer: document.getElementById('interests-container'),
       explorerDestName: document.getElementById('explorer-dest-name'),
       explorerList: document.getElementById('explorer-list'),
@@ -1916,6 +1899,7 @@
       if (zoomIn) state.isGlobalMapView = false;
 
       renderDestinationGrid();
+      renderBudgetTiers();
       updateLiveSummary();
       renderExplorerPanel();
       renderCurrencyHelper();
@@ -2103,12 +2087,14 @@
 
     function renderBudgetSplit() {
       const dest = getDestObj();
-      const budget = Math.max(15000, Number(state.budgetInr) || 65000);
+      const budget = Math.max(5000, Number(state.budgetInr) || 65000);
       const flightCost = Math.min(Math.round(budget * 0.45), dest.airport.roundTripInr);
+      const roomShareMap = { Solo: 1.0, Couple: 0.55, Family: 0.48, Friends: 0.50, Seniors: 0.58 };
+      const share = roomShareMap[state.group] || 0.55;
       const hotelPerNight = state.selectedHotel ? state.selectedHotel.priceInr : Math.round((budget * 0.35) / state.nights);
-      const stayCost = Math.round((hotelPerNight * state.nights) / (state.group === 'Solo' ? 1 : 2));
-      const activitiesFood = Math.max(4000, budget - flightCost - stayCost);
-      const displayTotal = flightCost + stayCost + activitiesFood;
+      const stayCost = Math.min(budget - flightCost - 2000, Math.round(hotelPerNight * state.nights * share));
+      const activitiesFood = Math.max(2000, budget - flightCost - stayCost);
+      const displayTotal = budget;
 
       el.splitTotalBadge.textContent = formatInr(displayTotal);
       el.selectedHotelTag.textContent = state.selectedHotel ? state.selectedHotel.name : 'Auto-matched';
@@ -2182,16 +2168,121 @@
     }
 
     // =========================================================================
-    // 6. FORM & LIVE SPOTLIGHT RENDERING
+    // 6. FIXED PACKAGE BUDGET TIERS, FORM & LIVE SPOTLIGHT RENDERING
     // =========================================================================
+    function getFixedTierPackages() {
+      const dest = getDestObj();
+      const isDomestic = dest.currency.code === 'INR';
+      const roomShareMap = {
+        Solo: 1.0,
+        Couple: 0.55,
+        Family: 0.48,
+        Friends: 0.50,
+        Seniors: 0.58
+      };
+      const share = roomShareMap[state.group] || 0.55;
+      const round500 = (n) => Math.max(5000, Math.round(n / 500) * 500);
+
+      const specs = [
+        {
+          id: 'value',
+          label: 'Value',
+          emoji: '🌿',
+          sub: '3★ Stay · Standard Transfers',
+          hotel: dest.hotels[0],
+          daily: isDomestic ? 1800 : 2800,
+          activeCls: 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white border-transparent shadow-md'
+        },
+        {
+          id: 'comfortable',
+          label: 'Comfortable',
+          emoji: '✨',
+          sub: '4★ Boutique · Guided Tours',
+          hotel: dest.hotels[1] || dest.hotels[0],
+          daily: isDomestic ? 2800 : 4500,
+          activeCls: 'bg-gradient-to-r from-pink-500 to-purple-600 text-white border-transparent shadow-md'
+        },
+        {
+          id: 'ultra',
+          label: 'Ultra Comfortable',
+          emoji: '👑',
+          sub: '5★ Luxury · VIP Experience',
+          hotel: dest.hotels[2] || dest.hotels[1] || dest.hotels[0],
+          daily: isDomestic ? 4500 : 7500,
+          activeCls: 'bg-gradient-to-r from-amber-500 to-orange-500 text-white border-transparent shadow-md'
+        }
+      ];
+
+      return specs.map((s) => {
+        const stayShare = (s.hotel?.priceInr || 5000) * state.nights * share;
+        const flight = dest.airport.roundTripInr;
+        const activities = s.daily * state.nights;
+        return {
+          ...s,
+          priceInr: round500(flight + stayShare + activities)
+        };
+      });
+    }
+
+    function renderBudgetTiers() {
+      const tiers = getFixedTierPackages();
+      const activeTier = tiers.find((t) => t.id === state.budgetTier) || tiers[1];
+      state.budgetTier = activeTier.id;
+      state.budgetInr = activeTier.priceInr;
+      if (!state.selectedHotel) {
+        state.selectedHotel = activeTier.hotel;
+      }
+
+      el.budgetTierCards.innerHTML = tiers
+        .map((t) => {
+          const isSelected = t.id === state.budgetTier;
+          const cls = isSelected
+            ? t.activeCls
+            : 'bg-white text-slate-700 border-purple-200 hover:border-pink-400';
+          const subCls = isSelected ? 'text-white/90' : 'text-slate-400';
+          return `
+            <button
+              type="button"
+              data-tier="${t.id}"
+              class="w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl border-2 text-left transition cursor-pointer ${cls}"
+            >
+              <div>
+                <div class="text-xs font-extrabold leading-tight">${t.emoji} ${t.label}</div>
+                <div class="text-[10px] font-semibold ${subCls}">${t.sub}</div>
+              </div>
+              <div class="text-sm font-extrabold shrink-0">${formatInr(t.priceInr)}</div>
+            </button>
+          `;
+        })
+        .join('');
+
+      el.budgetTierCards.querySelectorAll('button').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.budgetTier = btn.dataset.tier;
+          const chosen = getFixedTierPackages().find((x) => x.id === state.budgetTier);
+          if (chosen) {
+            state.budgetInr = chosen.priceInr;
+            state.selectedHotel = chosen.hotel;
+          }
+          renderBudgetTiers();
+          updateLiveSummary();
+          renderExplorerPanel();
+          renderBudgetSplit();
+          renderBookingSummary();
+        });
+      });
+    }
+
     function updateLiveSummary() {
       const groupObj = TRAVEL_GROUPS.find((g) => g.id === state.group) || TRAVEL_GROUPS[0];
       const destObj = getDestObj();
+      const tiers = getFixedTierPackages();
+      const activeTier = tiers.find((t) => t.id === state.budgetTier) || tiers[1];
 
       el.pillGroup.textContent = `${groupObj.emoji} ${groupObj.id}`;
       el.pillDest.textContent = `${destObj.emoji} ${destObj.name}`;
       el.pillNights.textContent = `🌙 ${state.nights} Nights`;
-      el.pillBudget.textContent = `💰 ${formatInr(state.budgetInr)}`;
+      el.pillBudget.textContent = `💰 ${formatInr(state.budgetInr)} · ${activeTier.label}`;
 
       el.spotlightImg.style.display = '';
       el.spotlightImg.src = destObj.image;
@@ -2224,6 +2315,7 @@
         btn.addEventListener('click', () => {
           state.group = btn.dataset.group;
           renderGroupButtons();
+          renderBudgetTiers();
           updateLiveSummary();
           renderBudgetSplit();
           renderBookingSummary();
@@ -2281,6 +2373,7 @@
         btn.addEventListener('click', () => {
           state.nights = Number(btn.dataset.nights);
           renderNightsPills();
+          renderBudgetTiers();
           updateLiveSummary();
           renderBudgetSplit();
           renderBookingSummary();
@@ -2396,7 +2489,17 @@
         });
       }
 
-      const totalPerPersonInr = days.reduce((sum, d) => sum + d.costInr, 0);
+      const totalPerPersonInr = state.budgetInr;
+      const basePerDay = Math.floor(totalPerPersonInr / state.nights / 100) * 100;
+      let running = 0;
+      for (let i = 0; i < days.length; i++) {
+        if (i === days.length - 1) {
+          days[i].costInr = Math.max(1000, totalPerPersonInr - running);
+        } else {
+          days[i].costInr = basePerDay;
+          running += basePerDay;
+        }
+      }
 
       return {
         title: `${state.nights}-Night ${state.destination}: ${bp.tagline}`,
@@ -2501,7 +2604,6 @@
 
     async function generateItinerary() {
       if (state.isPlanning) return;
-      state.budgetInr = Number(el.budgetInput.value) || 65000;
       state.isPlanning = true;
       startLoadingUI();
 
@@ -2754,6 +2856,7 @@ Return strictly JSON with title, totalPerPersonInr, days[] (exactly ${state.nigh
       renderGroupButtons();
       renderDestinationGrid();
       renderNightsPills();
+      renderBudgetTiers();
       renderInterests();
       renderChatMessages();
       updateLiveSummary();
@@ -2840,22 +2943,6 @@ Return strictly JSON with title, totalPerPersonInr, days[] (exactly ${state.nigh
         }
         el.copyBookingWa.textContent = 'Copied Booking! ✅';
         setTimeout(() => { el.copyBookingWa.textContent = '💬 Copy Booking for WhatsApp'; }, 2500);
-      });
-
-      el.budgetInput.addEventListener('input', (e) => {
-        state.budgetInr = Number(e.target.value) || 0;
-        updateLiveSummary();
-        renderBudgetSplit();
-        renderBookingSummary();
-      });
-      document.querySelectorAll('.budget-preset').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.budgetInr = Number(btn.dataset.budget);
-          el.budgetInput.value = state.budgetInr;
-          updateLiveSummary();
-          renderBudgetSplit();
-          renderBookingSummary();
-        });
       });
 
       el.fxInrInput.addEventListener('input', renderCurrencyHelper);
