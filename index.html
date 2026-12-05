@@ -253,6 +253,16 @@
             <div id="budget-tier-cards" class="space-y-1.5">
               <!-- Populated dynamically from Crew + Destination + Nights -->
             </div>
+            <!-- Pure Customizing Add-ons Panel (shown when Pure Customizing selected) -->
+            <div id="pure-custom-panel" class="hidden mt-2.5 pt-2.5 border-t border-purple-200/80 space-y-2">
+              <div class="flex items-center justify-between text-[11px] font-extrabold text-purple-700">
+                <span>🎨 Customize Add-Ons (Charged at Final Step):</span>
+                <span id="custom-addon-total" class="text-pink-600">+₹0</span>
+              </div>
+              <div id="custom-addons-grid" class="grid grid-cols-2 gap-1.5">
+                <!-- Populated via JS -->
+              </div>
+            </div>
           </div>
         </div>
 
@@ -591,16 +601,20 @@
                 <span class="text-slate-500 font-semibold">Preferred Stay</span>
                 <span id="book-sum-hotel" class="font-extrabold text-pink-600 text-right max-w-[180px] truncate">Best-Matched Resort</span>
               </div>
-              <div class="flex justify-between py-1.5">
+              <div class="flex justify-between py-1.5 border-b border-purple-100">
                 <span class="text-slate-500 font-semibold">Per Person Rate</span>
                 <span id="book-sum-per-person" class="font-extrabold text-purple-700">₹65,000</span>
+              </div>
+              <div class="flex justify-between py-1.5">
+                <span class="text-slate-500 font-semibold">Charge at Final Step</span>
+                <span id="book-sum-charge" class="font-extrabold text-emerald-600 text-right">₹1,30,000 (Full)</span>
               </div>
             </div>
           </div>
 
           <div class="bg-white/80 rounded-xl p-3 text-xs text-slate-600 flex items-start gap-2 border border-white">
-            <span>🛡️</span>
-            <span>No card charged online — our consultant confirms availability before final payment.</span>
+            <span>💳</span>
+            <span id="book-charge-note">Fixed package or Pure Customizing — final charge is shown &amp; billed only upon final confirmation.</span>
           </div>
         </div>
 
@@ -621,6 +635,15 @@
                 <option value="Flights + Hotel + Transfers">Flights + Hotel + Transfers</option>
                 <option value="Hotel + Sightseeing Only">Hotel + Sightseeing Only (Land Package)</option>
                 <option value="Luxury All-Inclusive">Luxury All-Inclusive VIP</option>
+                <option value="Pure Customizing (Tailor-Made)">🎨 Pure Customizing (Tailor-Made)</option>
+              </select>
+            </div>
+            <div>
+              <label for="book-charge-mode" class="block text-xs font-bold text-slate-600 mb-1">Final Charge Option 💳</label>
+              <select id="book-charge-mode" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-pink-500 focus:outline-none text-sm font-semibold bg-white">
+                <option value="full">💳 Pay Full Amount at Final Step</option>
+                <option value="deposit">🪙 Pay 25% Booking Deposit · 75% Later</option>
+                <option value="custom">🎨 Pure Customizing · Charge After Final Quote</option>
               </select>
             </div>
             <div>
@@ -631,7 +654,7 @@
               <label for="book-phone" class="block text-xs font-bold text-slate-600 mb-1">Phone / WhatsApp 📱</label>
               <input id="book-phone" type="tel" required placeholder="+91 98765 43210" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-pink-500 focus:outline-none text-sm font-semibold" />
             </div>
-            <div>
+            <div class="sm:col-span-2">
               <label for="book-email" class="block text-xs font-bold text-slate-600 mb-1">Email Address ✉️</label>
               <input id="book-email" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-pink-500 focus:outline-none text-sm font-semibold" />
             </div>
@@ -1628,6 +1651,7 @@
       nights: 5,
       budgetTier: 'comfortable',
       budgetInr: 65000,
+      customAddons: [],
       interests: ['Beaches', 'Food', 'Relaxation'],
       departureHub: 'DEL',
       selectedPlaces: [],
@@ -1664,6 +1688,9 @@
       nightsPills: document.getElementById('nights-pills'),
       nightsDisplay: document.getElementById('nights-display'),
       budgetTierCards: document.getElementById('budget-tier-cards'),
+      pureCustomPanel: document.getElementById('pure-custom-panel'),
+      customAddonsGrid: document.getElementById('custom-addons-grid'),
+      customAddonTotal: document.getElementById('custom-addon-total'),
       interestsContainer: document.getElementById('interests-container'),
       explorerDestName: document.getElementById('explorer-dest-name'),
       explorerList: document.getElementById('explorer-list'),
@@ -1686,10 +1713,13 @@
       bookSumFlight: document.getElementById('book-sum-flight'),
       bookSumHotel: document.getElementById('book-sum-hotel'),
       bookSumPerPerson: document.getElementById('book-sum-per-person'),
+      bookSumCharge: document.getElementById('book-sum-charge'),
+      bookChargeNote: document.getElementById('book-charge-note'),
       bookingForm: document.getElementById('booking-form'),
       bookDate: document.getElementById('book-date'),
       bookTravelers: document.getElementById('book-travelers'),
       bookPackage: document.getElementById('book-package'),
+      bookChargeMode: document.getElementById('book-charge-mode'),
       bookName: document.getElementById('book-name'),
       bookPhone: document.getElementById('book-phone'),
       bookEmail: document.getElementById('book-email'),
@@ -2153,18 +2183,45 @@
       });
     }
 
+    const CUSTOM_ADDONS = [
+      { id: 'cab', label: '🚗 Private Cab', priceInr: 6000 },
+      { id: 'visa', label: '🛂 Visa & Ins.', priceInr: 4500 },
+      { id: 'meals', label: '🍽️ All Meals', priceInr: 5500 },
+      { id: 'adv', label: '🪂 Adventure', priceInr: 4000 }
+    ];
+
+    function getCustomAddonTotal() {
+      return state.customAddons.reduce((sum, id) => {
+        const found = CUSTOM_ADDONS.find((a) => a.id === id);
+        return sum + (found ? found.priceInr : 0);
+      }, 0);
+    }
+
     function renderBookingSummary() {
       const dest = getDestObj();
       const travelers = Math.max(1, Number(el.bookTravelers.value) || 2);
-      const perPerson = state.itinerary?.totalPerPersonInr || Math.max(15000, Number(state.budgetInr) || 65000);
+      const perPerson = state.itinerary?.totalPerPersonInr || Math.max(5000, Number(state.budgetInr) || 65000);
       const grandTotal = perPerson * travelers;
+      const mode = el.bookChargeMode ? el.bookChargeMode.value : 'full';
 
       el.bookSumDest.textContent = `${dest.emoji} ${dest.name}`;
       el.bookSumCrew.textContent = `${state.nights} Nights · ${state.group}`;
       el.bookSumFlight.textContent = `${state.departureHub} ➝ ${dest.airport.code}`;
       el.bookSumHotel.textContent = state.selectedHotel ? state.selectedHotel.name : 'Best-Matched Resort';
-      el.bookSumPerPerson.textContent = formatInr(perPerson);
+      el.bookSumPerPerson.textContent = state.budgetTier === 'custom' ? `${formatInr(perPerson)} (Base+Add-ons)` : formatInr(perPerson);
       el.bookingGrandTotal.textContent = formatInr(grandTotal);
+
+      if (mode === 'deposit') {
+        const dep = Math.round(grandTotal * 0.25);
+        el.bookSumCharge.textContent = `${formatInr(dep)} (25% Deposit)`;
+        el.bookChargeNote.textContent = `Pay 25% (${formatInr(dep)}) at final step, remaining 75% after booking confirmation.`;
+      } else if (mode === 'custom' || state.budgetTier === 'custom') {
+        el.bookSumCharge.textContent = `${formatInr(grandTotal)} · Billed at Last Step`;
+        el.bookChargeNote.textContent = 'Pure Customizing selected — final customized amount will be charged only after your final itinerary approval.';
+      } else {
+        el.bookSumCharge.textContent = `${formatInr(grandTotal)} (100% Full)`;
+        el.bookChargeNote.textContent = 'Fixed package price — total amount charged only upon final confirmation.';
+      }
     }
 
     // =========================================================================
@@ -2215,7 +2272,7 @@
         }
       ];
 
-      return specs.map((s) => {
+      const baseTiers = specs.map((s) => {
         const stayShare = (s.hotel?.priceInr || 5000) * state.nights * profile.share;
         const flight = dest.airport.roundTripInr;
         const activities = s.daily * state.nights * profile.paceMult;
@@ -2224,6 +2281,19 @@
           priceInr: round500(flight + stayShare + activities)
         };
       });
+
+      const addonTotal = getCustomAddonTotal();
+      baseTiers.push({
+        id: 'custom',
+        label: 'Pure Customizing',
+        emoji: '🎨',
+        sub: 'Tailor-Made · Charge at Last Step',
+        hotel: state.selectedHotel || dest.hotels[1] || dest.hotels[0],
+        priceInr: baseTiers[0].priceInr + addonTotal,
+        activeCls: 'bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-500 text-white border-transparent shadow-md'
+      });
+
+      return baseTiers;
     }
 
     function renderBudgetTiers() {
@@ -2242,6 +2312,7 @@
             ? t.activeCls
             : 'bg-white text-slate-700 border-purple-200 hover:border-pink-400';
           const subCls = isSelected ? 'text-white/90' : 'text-slate-400';
+          const priceLabel = t.id === 'custom' ? `${formatInr(t.priceInr)}+` : formatInr(t.priceInr);
           return `
             <button
               type="button"
@@ -2252,11 +2323,41 @@
                 <div class="text-xs font-extrabold leading-tight">${t.emoji} ${t.label}</div>
                 <div class="text-[10px] font-semibold ${subCls}">${t.sub}</div>
               </div>
-              <div class="text-sm font-extrabold shrink-0">${formatInr(t.priceInr)}</div>
+              <div class="text-sm font-extrabold shrink-0">${priceLabel}</div>
             </button>
           `;
         })
         .join('');
+
+      if (state.budgetTier === 'custom') {
+        el.pureCustomPanel.classList.remove('hidden');
+        el.customAddonTotal.textContent = `+${formatInr(getCustomAddonTotal())}`;
+        el.customAddonsGrid.innerHTML = CUSTOM_ADDONS.map((a) => {
+          const on = state.customAddons.includes(a.id);
+          return `
+            <button type="button" data-addon="${a.id}" class="px-2.5 py-1.5 rounded-lg border text-[11px] font-bold text-left transition cursor-pointer ${on ? 'bg-purple-600 text-white border-transparent shadow' : 'bg-white text-slate-700 border-purple-200 hover:bg-purple-100'}">
+              ${a.label} <span class="opacity-80">(+${formatInr(a.priceInr)})</span>
+            </button>
+          `;
+        }).join('');
+
+        el.customAddonsGrid.querySelectorAll('button').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.addon;
+            if (state.customAddons.includes(id)) {
+              state.customAddons = state.customAddons.filter((x) => x !== id);
+            } else {
+              state.customAddons.push(id);
+            }
+            renderBudgetTiers();
+            updateLiveSummary();
+            renderBudgetSplit();
+            renderBookingSummary();
+          });
+        });
+      } else {
+        el.pureCustomPanel.classList.add('hidden');
+      }
 
       el.budgetTierCards.querySelectorAll('button').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -2265,6 +2366,12 @@
           if (chosen) {
             state.budgetInr = chosen.priceInr;
             state.selectedHotel = chosen.hotel;
+          }
+          if (state.budgetTier === 'custom') {
+            if (el.bookPackage) el.bookPackage.value = 'Pure Customizing (Tailor-Made)';
+            if (el.bookChargeMode) el.bookChargeMode.value = 'custom';
+          } else if (el.bookChargeMode && el.bookChargeMode.value === 'custom') {
+            el.bookChargeMode.value = 'full';
           }
           renderBudgetTiers();
           updateLiveSummary();
@@ -2877,6 +2984,13 @@ Return strictly JSON with title, totalPerPersonInr, days[] (exactly ${state.nigh
       el.bookDate.value = d.toISOString().split('T')[0];
 
       el.bookTravelers.addEventListener('input', renderBookingSummary);
+      el.bookChargeMode.addEventListener('change', renderBookingSummary);
+      el.bookPackage.addEventListener('change', () => {
+        if (el.bookPackage.value.includes('Pure Customizing')) {
+          el.bookChargeMode.value = 'custom';
+        }
+        renderBookingSummary();
+      });
 
       let lastBookingSummaryText = '';
       el.bookingForm.addEventListener('submit', (e) => {
@@ -2887,24 +3001,30 @@ Return strictly JSON with title, totalPerPersonInr, days[] (exactly ${state.nigh
         const date = el.bookDate.value;
         const travelers = Math.max(1, Number(el.bookTravelers.value) || 2);
         const pkg = el.bookPackage.value;
+        const chargeMode = el.bookChargeMode.value;
         const notes = el.bookNotes.value.trim();
         if (!name || !phone || !email || !date) return;
 
         const refId = 'TC-' + Math.floor(100000 + Math.random() * 900000);
         const dest = getDestObj();
-        const perPerson = state.itinerary?.totalPerPersonInr || Math.max(15000, Number(state.budgetInr) || 65000);
+        const perPerson = state.itinerary?.totalPerPersonInr || Math.max(5000, Number(state.budgetInr) || 65000);
         const total = perPerson * travelers;
+        const chargeAtLastLabel = chargeMode === 'deposit'
+          ? `${formatInr(total * 0.25)} (25% Deposit)`
+          : chargeMode === 'custom'
+            ? `${formatInr(total)} (Custom Final Quote)`
+            : `${formatInr(total)} (Full Amount)`;
         const hotelName = state.selectedHotel ? state.selectedHotel.name : 'Best-Matched Resort';
 
         try {
           const saved = JSON.parse(localStorage.getItem('tripcraft_bookings') || '[]');
-          saved.unshift({ refId, name, phone, email, date, travelers, pkg, destination: dest.name, nights: state.nights, total, hotelName });
+          saved.unshift({ refId, name, phone, email, date, travelers, pkg, chargeAtLastLabel, destination: dest.name, nights: state.nights, total, hotelName });
           localStorage.setItem('tripcraft_bookings', JSON.stringify(saved.slice(0, 10)));
         } catch (_) {}
 
         el.bookRefId.textContent = refId;
-        el.bookConfirmDetails.textContent = `Thank you, ${name}! Your ${state.nights}-night ${dest.name} (${pkg}) reservation for ${travelers} traveler(s) starting ${date} at ${hotelName} (Est. ${formatInr(total)}) is logged. Confirmation details will be sent to ${email} and ${phone}.`;
-        lastBookingSummaryText = `🎫 *TripCraft Booking Request (${refId})*\n👤 ${name} (${phone})\n📍 ${dest.name} · ${state.nights} Nights · ${travelers} Travelers\n📅 Start Date: ${date}\n✨ Package: ${pkg}\n🏨 Stay: ${hotelName}\n✈️ Route: ${state.departureHub} ➝ ${dest.airport.code}\n💰 Est. Total: ${formatInr(total)}${notes ? `\n📝 Notes: ${notes}` : ''}`;
+        el.bookConfirmDetails.textContent = `Thank you, ${name}! Your ${state.nights}-night ${dest.name} (${pkg}) reservation for ${travelers} traveler(s) starting ${date} at ${hotelName} is logged. Final charge option: ${chargeAtLastLabel}. Confirmation sent to ${email} and ${phone}.`;
+        lastBookingSummaryText = `🎫 *TripCraft Booking Request (${refId})*\n👤 ${name} (${phone})\n📍 ${dest.name} · ${state.nights} Nights · ${travelers} Travelers\n📅 Start Date: ${date}\n✨ Package: ${pkg}\n🏨 Stay: ${hotelName}\n✈️ Route: ${state.departureHub} ➝ ${dest.airport.code}\n💳 Final Charge Option: ${chargeAtLastLabel}\n💰 Est. Total: ${formatInr(total)}${notes ? `\n📝 Notes: ${notes}` : ''}`;
 
         syncToGoogleSheets({
           type: 'Booking',
@@ -2917,7 +3037,7 @@ Return strictly JSON with title, totalPerPersonInr, days[] (exactly ${state.nigh
           nights: state.nights,
           travelers,
           startDate: date,
-          packageType: pkg,
+          packageType: `${pkg} | ${chargeAtLastLabel}`,
           hotel: hotelName,
           flightRoute: `${state.departureHub} -> ${dest.airport.code}`,
           totalInr: total,
