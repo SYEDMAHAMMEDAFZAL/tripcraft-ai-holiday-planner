@@ -7,7 +7,7 @@ A vibrant, mobile-friendly, single-file AI holiday planner built with **HTML, CS
 ---
 
 ## ✨ Features
-- **One-Screen Trip Planner**: Choose group type (`Couple`, `Family`, `Friends`, `Solo`), destination (`Singapore`, `Bali`, `Maldives`, `Dubai`, `Thailand`, `Kashmir`, `Kerala`), nights (`3–10`), budget per person in `INR`, and travel interests (`Beaches`, `Food`, `Adventure`, `Culture`, `Shopping`, `Relaxation`).
+- **One-Screen Trip Planner**: Choose group type (`Couple`, `Family`, `Friends`, `Solo`, `Seniors`), destination (`Singapore`, `Bali`, `Maldives`, `Dubai`, `Thailand`, `Kashmir`, `Kerala`), nights (`3–10`), budget per person in `INR`, and travel interests (`Beaches`, `Food`, `Adventure`, `Culture`, `Shopping`, `Relaxation`).
 - **Instant Day-by-Day Itinerary**: Generates day cards with curated activities, local meal highlights, estimated cost per day, total price per person in INR, and essential travel tips (best time to visit, packing basics, visa guidance). Also supports optional Anthropic Claude API integration (`claude-sonnet-4-6`).
 - **JoyTrip, Your AI Travel Agent**: Floating chat assistant in the bottom-right corner with full itinerary & conversation context. Answers destination, visa, and budget questions and updates your itinerary live on screen (e.g., *"Cheaper option"*, *"Add adventure"*, *"Make day 2 relaxed"*).
 - **WhatsApp Sharing & Consultant Callback**: One-click **Copy WhatsApp summary** for instant sharing with family or friends, plus a **Talk to a travel consultant** callback request form.
