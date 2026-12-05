@@ -3,10 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TripCraft — AI Holiday Planner</title>
+  <title>TripCraft — AI Holiday Planner & Global Explorer</title>
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Leaflet Interactive Global Map CDN -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    crossorigin=""
+  />
+  <script
+    src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    crossorigin=""
+  ></script>
 
   <!-- Friendly Display & Clean UI Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -27,18 +38,12 @@
       font-family: 'Fredoka', 'Plus Jakarta Sans', ui-sans-serif, sans-serif;
     }
 
-    /* Tactile hover lift */
     .hover-lift {
       transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, background-color 0.2s ease, border-color 0.2s ease;
     }
-    .hover-lift:hover {
-      transform: translateY(-3px);
-    }
-    .hover-lift:active {
-      transform: scale(0.97);
-    }
+    .hover-lift:hover { transform: translateY(-3px); }
+    .hover-lift:active { transform: scale(0.97); }
 
-    /* Ambient animations for AI-illustrated character scenes */
     @keyframes floatSlow {
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-4px); }
@@ -72,12 +77,37 @@
       background: rgba(147, 51, 234, 0.25);
       border-radius: 9999px;
     }
+
+    /* Custom emoji map markers */
+    .emoji-pin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      background: white;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.25);
+      border: 2.5px solid #ec4899;
+      font-size: 16px;
+      transition: transform 0.15s ease;
+    }
+    .emoji-pin:hover {
+      transform: scale(1.18);
+    }
+    .emoji-pin-hotel { border-color: #9333ea; }
+    .emoji-pin-flight { border-color: #f97316; background: #fff7ed; }
+    .emoji-pin-hub { border-color: #0ea5e9; background: #f0f9ff; }
+
+    /* Print optimization */
+    @media print {
+      body { background: white !important; }
+      .no-print { display: none !important; }
+    }
   </style>
 </head>
 <body class="text-slate-800 antialiased selection:bg-pink-200 selection:text-purple-900 relative overflow-x-hidden">
 
   <!-- Soft Decorative Background Glows -->
-  <div class="pointer-events-none fixed inset-0 overflow-hidden -z-10">
+  <div class="pointer-events-none fixed inset-0 overflow-hidden -z-10 no-print">
     <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-amber-300/30 blur-3xl"></div>
     <div class="absolute top-1/3 -right-24 w-96 h-96 rounded-full bg-fuchsia-400/25 blur-3xl"></div>
     <div class="absolute -bottom-24 left-1/3 w-96 h-96 rounded-full bg-indigo-500/25 blur-3xl"></div>
@@ -87,7 +117,7 @@
   <div class="max-w-6xl mx-auto px-4 py-5 sm:py-8 pb-28">
 
     <!-- Top Floating Glass Bar -->
-    <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+    <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 no-print">
       <div class="flex items-center gap-3 text-white">
         <div class="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-md border border-white/30 flex items-center justify-center text-2xl shadow-lg">
           ✈️
@@ -97,7 +127,7 @@
             TripCraft
           </h1>
           <p class="text-xs sm:text-sm text-white/90 font-medium mt-1">
-            AI Holiday Studio · Custom trips in seconds
+            AI Holiday Studio · Global Map, Places, Hotels &amp; Flights
           </p>
         </div>
       </div>
@@ -115,7 +145,7 @@
     </header>
 
     <!-- BENTO SPLIT-PANEL PLANNER (One Screen) -->
-    <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch no-print">
 
       <!-- LEFT COLUMN: Destination Spotlight + Animated Group Characters -->
       <section class="lg:col-span-5 flex flex-col gap-6">
@@ -144,13 +174,13 @@
           <!-- Bottom Destination Info -->
           <div class="relative z-10 p-5 pt-16 mt-auto text-white">
             <div class="text-xs uppercase tracking-widest font-bold text-pink-300 mb-1" id="spotlight-vibe">
-              Tropical Shores & Temple Sunsets
+              Tropical Shores &amp; Temple Sunsets
             </div>
             <h2 id="spotlight-title" class="text-3xl sm:text-4xl font-bold drop-shadow flex items-center gap-2">
               🌺 Bali
             </h2>
             <p id="spotlight-summary" class="text-xs sm:text-sm text-white/85 mt-1.5 leading-relaxed">
-              Handcrafted day-by-day plans with local eats, stays & budget estimates in INR.
+              Explore top landmarks, hotels, flights &amp; custom day plans in seconds.
             </p>
           </div>
         </div>
@@ -260,14 +290,163 @@
       </section>
     </main>
 
+    <!-- =================================================================== -->
+    <!-- GLOBAL MAP + PLACES, HOTELS & FLIGHTS EXPLORER                       -->
+    <!-- =================================================================== -->
+    <section class="mt-8 bg-white rounded-[2rem] shadow-2xl p-5 sm:p-7 border border-white/70 no-print">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+        <div>
+          <div class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-purple-600 bg-purple-50 px-3 py-1 rounded-full mb-1.5">
+            <span>🗺️</span>
+            <span>Interactive Global Travel Map</span>
+          </div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800">
+            Explore <span id="explorer-dest-name" class="text-pink-600">Bali</span> — Places, Hotels &amp; Flights
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            Click any pin on the global map or switch destinations to inspect landmarks, stays, and flight routes.
+          </p>
+        </div>
+
+        <!-- Map View & Layer Filters -->
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="map-global-btn" type="button" class="hover-lift px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-extrabold shadow cursor-pointer">
+            🌍 Global View
+          </button>
+          <button id="map-zoom-btn" type="button" class="hover-lift px-3.5 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-purple-600 text-white text-xs font-extrabold shadow cursor-pointer">
+            📍 Zoom to Spot
+          </button>
+          <div class="h-6 w-px bg-slate-200 hidden sm:block"></div>
+          <button type="button" data-layer="all" class="map-layer-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-pink-100 text-pink-700 cursor-pointer">All Pins</button>
+          <button type="button" data-layer="places" class="map-layer-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 cursor-pointer">📸 Places</button>
+          <button type="button" data-layer="hotels" class="map-layer-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 cursor-pointer">🏨 Hotels</button>
+          <button type="button" data-layer="flights" class="map-layer-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 cursor-pointer">✈️ Flights</button>
+        </div>
+      </div>
+
+      <!-- Map + Side Explorer Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+        <!-- Interactive Map Canvas -->
+        <div class="lg:col-span-7 flex flex-col">
+          <div id="global-map" class="w-full h-[340px] sm:h-[430px] rounded-2xl border-2 border-purple-100 shadow-inner z-10 overflow-hidden bg-sky-50"></div>
+          <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px] font-semibold text-slate-500 px-1">
+            <span>📸 Pink: Famous Places · 🏨 Purple: Hotels · ✈️ Orange/Blue: Flight Route</span>
+            <span id="map-pinned-count" class="text-purple-600 font-bold"></span>
+          </div>
+        </div>
+
+        <!-- Related Places / Hotels / Flights Tabbed Panel -->
+        <div class="lg:col-span-5 flex flex-col bg-slate-50/80 border border-slate-200/80 rounded-2xl p-4">
+
+          <!-- Explorer Tabs -->
+          <div class="grid grid-cols-3 gap-1.5 bg-white p-1.5 rounded-xl border border-slate-200 mb-3.5">
+            <button type="button" data-tab="places" class="explorer-tab py-2 rounded-lg text-xs font-extrabold bg-gradient-to-r from-orange-500 to-pink-500 text-white shadow cursor-pointer">
+              📸 Places
+            </button>
+            <button type="button" data-tab="hotels" class="explorer-tab py-2 rounded-lg text-xs font-extrabold text-slate-600 hover:bg-slate-100 cursor-pointer">
+              🏨 Hotels
+            </button>
+            <button type="button" data-tab="flights" class="explorer-tab py-2 rounded-lg text-xs font-extrabold text-slate-600 hover:bg-slate-100 cursor-pointer">
+              ✈️ Flights
+            </button>
+          </div>
+
+          <!-- Tab Content List -->
+          <div id="explorer-list" class="chat-scroll flex-1 overflow-y-auto max-h-[345px] space-y-2.5 pr-1">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- SMART TRAVEL STUDIO TOOLS: CURRENCY + BUDGET BREAKDOWN + PACKING     -->
+    <!-- =================================================================== -->
+    <section class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6 no-print">
+
+      <!-- 1. Currency Converter -->
+      <div class="bg-white rounded-[2rem] shadow-2xl p-5 sm:p-6 border border-white/70 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-display text-lg font-bold text-slate-800 flex items-center gap-2">
+              <span>💱</span>
+              <span>Currency Helper</span>
+            </h3>
+            <span id="currency-badge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">
+              INR → IDR
+            </span>
+          </div>
+          <label class="block text-xs font-bold text-slate-500 mb-1">Amount in INR (₹)</label>
+          <input
+            id="fx-inr-input"
+            type="number"
+            value="10000"
+            min="100"
+            step="500"
+            class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-pink-500 focus:outline-none font-bold text-slate-800"
+          />
+          <div class="mt-3 bg-gradient-to-r from-orange-50 to-pink-50 border border-pink-100 rounded-2xl p-3.5">
+            <div class="text-[11px] uppercase tracking-wider font-bold text-pink-600">Estimated Local Value</div>
+            <div id="fx-output" class="text-2xl font-extrabold text-purple-700 mt-0.5">1,880,000 IDR</div>
+            <div id="fx-rate-note" class="text-[11px] text-slate-500 mt-0.5">Approx. 1 INR ≈ 188 IDR</div>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-400 mt-3">Indicative travel exchange rates for quick budgeting.</p>
+      </div>
+
+      <!-- 2. Smart Budget Breakdown -->
+      <div class="bg-white rounded-[2rem] shadow-2xl p-5 sm:p-6 border border-white/70 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-display text-lg font-bold text-slate-800 flex items-center gap-2">
+              <span>📊</span>
+              <span>Budget Split</span>
+            </h3>
+            <span id="split-total-badge" class="text-xs font-extrabold text-purple-700 bg-purple-50 px-2.5 py-1 rounded-full">
+              ₹65,000
+            </span>
+          </div>
+          <div id="budget-bars" class="space-y-3 mt-2">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-100 text-xs text-slate-500 flex items-center justify-between">
+          <span>Selected Hotel:</span>
+          <span id="selected-hotel-tag" class="font-bold text-pink-600 truncate max-w-[160px]">Auto-matched</span>
+        </div>
+      </div>
+
+      <!-- 3. Interactive Packing Checklist -->
+      <div class="bg-white rounded-[2rem] shadow-2xl p-5 sm:p-6 border border-white/70 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-display text-lg font-bold text-slate-800 flex items-center gap-2">
+              <span>🎒</span>
+              <span>Smart Packing</span>
+            </h3>
+            <span id="pack-progress" class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full">
+              0 / 5 Packed
+            </span>
+          </div>
+          <div id="packing-list" class="space-y-2">
+            <!-- Checkable items populated via JS -->
+          </div>
+        </div>
+        <div class="mt-3 h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div id="pack-bar" class="h-full w-0 bg-gradient-to-r from-emerald-400 to-teal-500 transition-all duration-300"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- LOADING STATE -->
-    <section id="loading-section" class="hidden mt-8 bg-white rounded-[2rem] shadow-2xl p-8 sm:p-12 text-center">
+    <section id="loading-section" class="hidden mt-8 bg-white rounded-[2rem] shadow-2xl p-8 sm:p-12 text-center no-print">
       <div class="text-6xl animate-plane inline-block mb-4">✈️</div>
       <h2 class="text-2xl sm:text-3xl font-bold text-slate-800 mb-2">
         Crafting your dream holiday...
       </h2>
       <p id="loading-subtext" class="text-slate-500 font-medium mb-6">
-        Checking the best spots, local food & budget-friendly stays
+        Checking the best spots, local food &amp; budget-friendly stays
       </p>
       <div class="max-w-xs mx-auto h-2.5 bg-slate-100 rounded-full overflow-hidden">
         <div class="h-full w-2/3 bg-gradient-to-r from-orange-400 via-pink-500 to-purple-600 rounded-full animate-pulse"></div>
@@ -275,7 +454,7 @@
     </section>
 
     <!-- ERROR STATE WITH FRIENDLY RETRY -->
-    <section id="error-section" class="hidden mt-8 bg-white rounded-[2rem] shadow-2xl p-6 sm:p-8 text-center border-2 border-rose-200">
+    <section id="error-section" class="hidden mt-8 bg-white rounded-[2rem] shadow-2xl p-6 sm:p-8 text-center border-2 border-rose-200 no-print">
       <div class="text-5xl mb-3">🧳😅</div>
       <h2 class="text-xl sm:text-2xl font-bold text-rose-600 mb-2">
         Oops! Our travel planner hit a tiny bump
@@ -322,18 +501,28 @@
         </div>
 
         <!-- Action Bar -->
-        <div class="p-4 sm:px-6 bg-gradient-to-r from-orange-50 via-pink-50 to-purple-50 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100">
+        <div class="p-4 sm:px-6 bg-gradient-to-r from-orange-50 via-pink-50 to-purple-50 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 no-print">
           <p class="text-sm font-semibold text-slate-600">
             💡 Want tweaks? Ask <button type="button" id="open-joytrip-inline" class="text-pink-600 font-bold underline decoration-pink-300 hover:text-purple-700 cursor-pointer">JoyTrip, your travel agent</button> to customize any day!
           </p>
-          <button
-            id="copy-whatsapp-btn"
-            type="button"
-            class="hover-lift inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold shadow-md cursor-pointer"
-          >
-            <span>💬</span>
-            <span id="copy-whatsapp-label">Copy WhatsApp summary</span>
-          </button>
+          <div class="flex flex-wrap gap-2">
+            <button
+              id="print-btn"
+              type="button"
+              class="hover-lift inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-sm font-bold shadow-sm cursor-pointer"
+            >
+              <span>🖨️</span>
+              <span>Print / PDF</span>
+            </button>
+            <button
+              id="copy-whatsapp-btn"
+              type="button"
+              class="hover-lift inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-sm font-bold shadow-md cursor-pointer"
+            >
+              <span>💬</span>
+              <span id="copy-whatsapp-label">Copy WhatsApp summary</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -366,7 +555,7 @@
     </section>
 
     <!-- FINISH: TALK TO A CONSULTANT CARD -->
-    <section class="mt-8 bg-white rounded-[2rem] shadow-2xl p-6 sm:p-8">
+    <section class="mt-8 bg-white rounded-[2rem] shadow-2xl p-6 sm:p-8 no-print">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div class="max-w-md">
           <div class="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-pink-600 bg-pink-50 px-3 py-1 rounded-full mb-2">
@@ -419,14 +608,13 @@
   </div>
 
   <!-- FLOATING CHAT BUTTON & PANEL: "JoyTrip, your travel agent" -->
-  <div class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end">
+  <div class="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end no-print">
 
     <!-- Chat Panel -->
     <div
       id="chat-panel"
       class="hidden mb-3 w-[calc(100vw-2rem)] sm:w-96 max-h-[75vh] bg-white rounded-3xl shadow-2xl border border-purple-100 flex flex-col overflow-hidden"
     >
-      <!-- Chat Header -->
       <div class="bg-gradient-to-r from-orange-500 via-pink-500 to-purple-600 text-white px-4 py-3.5 flex items-center justify-between">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-full bg-white/20 flex items-center justify-center text-xl shadow-inner">
@@ -449,12 +637,8 @@
         </button>
       </div>
 
-      <!-- Chat Messages -->
-      <div id="chat-messages" class="chat-scroll flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/70 min-h-[240px]">
-        <!-- Initial greeting inserted by JS -->
-      </div>
+      <div id="chat-messages" class="chat-scroll flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50/70 min-h-[240px]"></div>
 
-      <!-- Quick-reply Chips -->
       <div class="px-3 py-2 bg-white border-t border-slate-100 flex flex-wrap gap-1.5">
         <button type="button" class="quick-chip text-xs font-bold px-3 py-1.5 rounded-full bg-orange-50 text-orange-700 border border-orange-200 hover:bg-orange-500 hover:text-white transition cursor-pointer">
           Cheaper option
@@ -467,7 +651,6 @@
         </button>
       </div>
 
-      <!-- Chat Input -->
       <form id="chat-form" class="p-3 bg-white border-t border-slate-100 flex items-center gap-2">
         <input
           id="chat-input"
@@ -485,7 +668,6 @@
       </form>
     </div>
 
-    <!-- Floating Toggle Button -->
     <button
       id="chat-toggle-btn"
       type="button"
@@ -502,42 +684,31 @@
   <!-- APPLICATION LOGIC -->
   <script>
     // =========================================================================
-    // 1. CONFIGURATION & ORIGINAL ANIMATED SVG CHARACTER ILLUSTRATIONS
+    // 1. CONFIGURATION, ANIMATED CHARACTERS & RICH GLOBAL ATLAS DATA
     // =========================================================================
     const ANTHROPIC_API_URL = 'https://api.anthropic.com/v1/messages';
     const ANTHROPIC_MODEL = 'claude-sonnet-4-6';
     const MAX_TOKENS = 1000;
     const ANTHROPIC_API_KEY = window.TRIPCRAFT_API_KEY || '';
 
-    // Five completely original animated SVG travel illustrations (different faces, poses & scenes)
     const GROUP_SVGS = {
       Couple: `
         <svg viewBox="0 0 120 120" class="w-full h-full">
-          <defs>
-            <linearGradient id="bg-couple" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#38bdf8"/>
-              <stop offset="100%" stop-color="#f472b6"/>
-            </linearGradient>
-          </defs>
+          <defs><linearGradient id="bg-couple" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs>
           <rect width="120" height="120" fill="url(#bg-couple)"/>
           <circle cx="96" cy="24" r="10" fill="#fde047" class="anim-twinkle"/>
           <path d="M0 90 Q40 76 80 90 T120 88 L120 120 L0 120 Z" fill="#0ea5e9"/>
-          <!-- Pastel Mint Vespa Front -->
           <g class="anim-bob">
             <rect x="34" y="84" width="52" height="24" rx="12" fill="#5eead4"/>
             <circle cx="60" cy="86" r="6" fill="#fef08a" stroke="#fff" stroke-width="2"/>
-            <!-- Guy on left -->
             <circle cx="44" cy="54" r="14" fill="#c68642"/>
             <path d="M30 50 Q44 35 58 50 Q55 40 44 39 Q33 40 30 50 Z" fill="#1e293b"/>
-            <circle cx="39" cy="54" r="2" fill="#0f172a"/>
-            <circle cx="49" cy="54" r="2" fill="#0f172a"/>
+            <circle cx="39" cy="54" r="2" fill="#0f172a"/><circle cx="49" cy="54" r="2" fill="#0f172a"/>
             <path d="M40 60 Q44 64 48 60" stroke="#7c2d12" stroke-width="2" fill="none" stroke-linecap="round"/>
             <path d="M29 84 C29 69 59 69 59 84 Z" fill="#fb923c"/>
-            <!-- Girl on right with heart sunglasses -->
             <circle cx="74" cy="57" r="13" fill="#e0a96d"/>
             <path d="M59 57 Q60 39 74 39 Q88 39 89 58 Q85 48 74 47 Q63 48 59 57 Z" fill="#312e81"/>
-            <rect x="64" y="53" width="8" height="5" rx="2" fill="#ec4899"/>
-            <rect x="76" y="53" width="8" height="5" rx="2" fill="#ec4899"/>
+            <rect x="64" y="53" width="8" height="5" rx="2" fill="#ec4899"/><rect x="76" y="53" width="8" height="5" rx="2" fill="#ec4899"/>
             <path d="M70 63 Q74 67 78 63" stroke="#9a3412" stroke-width="2" fill="none" stroke-linecap="round"/>
             <path d="M60 85 C60 70 88 70 88 85 Z" fill="#facc15"/>
           </g>
@@ -546,154 +717,77 @@
       `,
       Family: `
         <svg viewBox="0 0 120 120" class="w-full h-full">
-          <defs>
-            <linearGradient id="bg-family" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#fcd34d"/>
-              <stop offset="100%" stop-color="#34d399"/>
-            </linearGradient>
-          </defs>
+          <defs><linearGradient id="bg-family" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fcd34d"/><stop offset="100%" stop-color="#34d399"/></linearGradient></defs>
           <rect width="120" height="120" fill="url(#bg-family)"/>
           <path d="M0 84 Q60 74 120 84 L120 120 L0 120 Z" fill="#0284c7"/>
-          <!-- Sailboat in distance -->
-          <g class="anim-float">
-            <polygon points="94,76 106,76 96,58" fill="#ffffff"/>
-            <rect x="90" y="77" width="20" height="4" rx="2" fill="#f97316"/>
-          </g>
-          <!-- Dad + Kid on shoulders -->
-          <circle cx="42" cy="56" r="12" fill="#b47440"/>
-          <path d="M30 52 Q42 40 54 52 Z" fill="#1e293b"/>
-          <circle cx="38" cy="56" r="1.8" fill="#0f172a"/>
-          <circle cx="46" cy="56" r="1.8" fill="#0f172a"/>
+          <g class="anim-float"><polygon points="94,76 106,76 96,58" fill="#ffffff"/><rect x="90" y="77" width="20" height="4" rx="2" fill="#f97316"/></g>
+          <circle cx="42" cy="56" r="12" fill="#b47440"/><path d="M30 52 Q42 40 54 52 Z" fill="#1e293b"/>
+          <circle cx="38" cy="56" r="1.8" fill="#0f172a"/><circle cx="46" cy="56" r="1.8" fill="#0f172a"/>
           <path d="M38 61 Q42 65 46 61" stroke="#7c2d12" stroke-width="2" fill="none" stroke-linecap="round"/>
           <path d="M26 96 C26 70 58 70 58 96 Z" fill="#3b82f6"/>
-          <!-- Toddler waving -->
-          <circle cx="42" cy="30" r="9.5" fill="#d99b66"/>
-          <circle cx="38.5" cy="30" r="1.5" fill="#0f172a"/>
-          <circle cx="45.5" cy="30" r="1.5" fill="#0f172a"/>
+          <circle cx="42" cy="30" r="9.5" fill="#d99b66"/><circle cx="38.5" cy="30" r="1.5" fill="#0f172a"/><circle cx="45.5" cy="30" r="1.5" fill="#0f172a"/>
           <path d="M39 34 Q42 37 45 34" stroke="#7c2d12" stroke-width="1.6" fill="none" stroke-linecap="round"/>
           <path d="M32 45 C32 37 52 37 52 45 Z" fill="#ef4444"/>
-          <!-- Mom + Daughter -->
-          <circle cx="76" cy="59" r="11.5" fill="#d99b66"/>
-          <path d="M64 59 Q64 43 76 43 Q88 43 88 59 Z" fill="#4c1d95"/>
-          <circle cx="72" cy="59" r="1.7" fill="#0f172a"/>
-          <circle cx="80" cy="59" r="1.7" fill="#0f172a"/>
+          <circle cx="76" cy="59" r="11.5" fill="#d99b66"/><path d="M64 59 Q64 43 76 43 Q88 43 88 59 Z" fill="#4c1d95"/>
+          <circle cx="72" cy="59" r="1.7" fill="#0f172a"/><circle cx="80" cy="59" r="1.7" fill="#0f172a"/>
           <path d="M72 64 Q76 67 80 64" stroke="#7c2d12" stroke-width="1.8" fill="none" stroke-linecap="round"/>
           <path d="M61 96 C61 72 91 72 91 96 Z" fill="#ec4899"/>
-          <!-- Little girl with ice cream -->
-          <circle cx="96" cy="76" r="8.5" fill="#b47440"/>
-          <circle cx="93" cy="76" r="1.3" fill="#0f172a"/>
-          <circle cx="99" cy="76" r="1.3" fill="#0f172a"/>
-          <path d="M86 102 C86 85 106 85 106 102 Z" fill="#facc15"/>
-          <circle cx="105" cy="83" r="4" fill="#f472b6" class="anim-twinkle"/>
+          <circle cx="96" cy="76" r="8.5" fill="#b47440"/><circle cx="93" cy="76" r="1.3" fill="#0f172a"/><circle cx="99" cy="76" r="1.3" fill="#0f172a"/>
+          <path d="M86 102 C86 85 106 85 106 102 Z" fill="#facc15"/><circle cx="105" cy="83" r="4" fill="#f472b6" class="anim-twinkle"/>
         </svg>
       `,
       Friends: `
         <svg viewBox="0 0 120 120" class="w-full h-full">
-          <defs>
-            <linearGradient id="bg-friends" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#8b5cf6"/>
-              <stop offset="100%" stop-color="#fb7185"/>
-            </linearGradient>
-          </defs>
+          <defs><linearGradient id="bg-friends" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#8b5cf6"/><stop offset="100%" stop-color="#fb7185"/></linearGradient></defs>
           <rect width="120" height="120" fill="url(#bg-friends)"/>
-          <circle cx="26" cy="24" r="3" fill="#fde047" class="anim-twinkle"/>
-          <circle cx="96" cy="22" r="3.5" fill="#fef08a" class="anim-twinkle"/>
+          <circle cx="26" cy="24" r="3" fill="#fde047" class="anim-twinkle"/><circle cx="96" cy="22" r="3.5" fill="#fef08a" class="anim-twinkle"/>
           <path d="M0 94 Q60 80 120 94 L120 120 L0 120 Z" fill="#0ea5e9"/>
-          <!-- Boat Deck & Three Cheering Friends -->
           <g class="anim-bob">
-            <!-- Friend 1 (left, cap) -->
-            <circle cx="30" cy="60" r="12" fill="#8d5524"/>
-            <path d="M18 54 L44 54 L39 46 L21 46 Z" fill="#22d3ee"/>
-            <circle cx="26" cy="61" r="1.8" fill="#0f172a"/>
-            <circle cx="34" cy="61" r="1.8" fill="#0f172a"/>
-            <path d="M26 66 Q30 70 34 66" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>
-            <path d="M16 94 C16 74 44 74 44 94 Z" fill="#facc15"/>
-            <!-- Friend 2 (center, curly hair) -->
-            <circle cx="60" cy="52" r="13" fill="#e0a96d"/>
-            <circle cx="52" cy="41" r="6" fill="#1e293b"/>
-            <circle cx="60" cy="39" r="7" fill="#1e293b"/>
-            <circle cx="68" cy="41" r="6" fill="#1e293b"/>
-            <circle cx="55.5" cy="52" r="1.9" fill="#0f172a"/>
-            <circle cx="64.5" cy="52" r="1.9" fill="#0f172a"/>
-            <path d="M55 58 Q60 63 65 58" stroke="#7c2d12" stroke-width="2" fill="none" stroke-linecap="round"/>
-            <path d="M44 94 C44 68 76 68 76 94 Z" fill="#10b981"/>
-            <!-- Friend 3 (right, shades) -->
-            <circle cx="90" cy="60" r="12" fill="#f1c27d"/>
-            <path d="M77 58 Q90 42 103 58 Z" fill="#dc2626"/>
-            <rect x="81" y="56" width="8" height="5" rx="2" fill="#0f172a"/>
-            <rect x="91" y="56" width="8" height="5" rx="2" fill="#0f172a"/>
-            <path d="M86 66 Q90 70 94 66" stroke="#7c2d12" stroke-width="2" fill="none" stroke-linecap="round"/>
-            <path d="M76 94 C76 74 104 74 104 94 Z" fill="#f97316"/>
-            <!-- Coconut drink -->
-            <circle cx="60" cy="82" r="7" fill="#78350f"/>
-            <line x1="60" y1="75" x2="66" y2="66" stroke="#fde047" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="30" cy="60" r="12" fill="#8d5524"/><path d="M18 54 L44 54 L39 46 L21 46 Z" fill="#22d3ee"/>
+            <circle cx="26" cy="61" r="1.8" fill="#0f172a"/><circle cx="34" cy="61" r="1.8" fill="#0f172a"/>
+            <path d="M26 66 Q30 70 34 66" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M16 94 C16 74 44 74 44 94 Z" fill="#facc15"/>
+            <circle cx="60" cy="52" r="13" fill="#e0a96d"/><circle cx="52" cy="41" r="6" fill="#1e293b"/><circle cx="60" cy="39" r="7" fill="#1e293b"/><circle cx="68" cy="41" r="6" fill="#1e293b"/>
+            <circle cx="55.5" cy="52" r="1.9" fill="#0f172a"/><circle cx="64.5" cy="52" r="1.9" fill="#0f172a"/>
+            <path d="M55 58 Q60 63 65 58" stroke="#7c2d12" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M44 94 C44 68 76 68 76 94 Z" fill="#10b981"/>
+            <circle cx="90" cy="60" r="12" fill="#f1c27d"/><path d="M77 58 Q90 42 103 58 Z" fill="#dc2626"/>
+            <rect x="81" y="56" width="8" height="5" rx="2" fill="#0f172a"/><rect x="91" y="56" width="8" height="5" rx="2" fill="#0f172a"/>
+            <path d="M86 66 Q90 70 94 66" stroke="#7c2d12" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M76 94 C76 74 104 74 104 94 Z" fill="#f97316"/>
+            <circle cx="60" cy="82" r="7" fill="#78350f"/><line x1="60" y1="75" x2="66" y2="66" stroke="#fde047" stroke-width="2.5" stroke-linecap="round"/>
           </g>
         </svg>
       `,
       Solo: `
         <svg viewBox="0 0 120 120" class="w-full h-full">
-          <defs>
-            <linearGradient id="bg-solo" x1="0" y1="0" x2="1" y2="1">
-              <stop offset="0%" stop-color="#312e81"/>
-              <stop offset="100%" stop-color="#db2777"/>
-            </linearGradient>
-          </defs>
+          <defs><linearGradient id="bg-solo" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#312e81"/><stop offset="100%" stop-color="#db2777"/></linearGradient></defs>
           <rect width="120" height="120" fill="url(#bg-solo)"/>
-          <!-- Glowing Night-Market Lanterns -->
           <g class="anim-float">
-            <line x1="24" y1="0" x2="24" y2="20" stroke="#fde047" stroke-width="1.5"/>
-            <ellipse cx="24" cy="28" rx="9" ry="11" fill="#fb923c"/>
-            <line x1="96" y1="0" x2="96" y2="16" stroke="#fde047" stroke-width="1.5"/>
-            <ellipse cx="96" cy="24" rx="8" ry="10" fill="#f43f5e"/>
+            <line x1="24" y1="0" x2="24" y2="20" stroke="#fde047" stroke-width="1.5"/><ellipse cx="24" cy="28" rx="9" ry="11" fill="#fb923c"/>
+            <line x1="96" y1="0" x2="96" y2="16" stroke="#fde047" stroke-width="1.5"/><ellipse cx="96" cy="24" rx="8" ry="10" fill="#f43f5e"/>
           </g>
-          <circle cx="42" cy="18" r="2.5" fill="#fef08a" class="anim-twinkle"/>
-          <circle cx="78" cy="14" r="2" fill="#fef08a" class="anim-twinkle"/>
-          <!-- Solo Traveler in Yellow Jacket + Retro Camera -->
+          <circle cx="42" cy="18" r="2.5" fill="#fef08a" class="anim-twinkle"/><circle cx="78" cy="14" r="2" fill="#fef08a" class="anim-twinkle"/>
           <path d="M34 115 C34 80 86 80 86 115 Z" fill="#facc15"/>
-          <circle cx="60" cy="54" r="19" fill="#d99b66"/>
-          <circle cx="46" cy="42" r="9" fill="#1e293b"/>
-          <circle cx="60" cy="36" r="10" fill="#1e293b"/>
-          <circle cx="74" cy="42" r="9" fill="#1e293b"/>
-          <circle cx="53" cy="55" r="2.5" fill="#0f172a"/>
-          <circle cx="67" cy="55" r="2.5" fill="#0f172a"/>
+          <circle cx="60" cy="54" r="19" fill="#d99b66"/><circle cx="46" cy="42" r="9" fill="#1e293b"/><circle cx="60" cy="36" r="10" fill="#1e293b"/><circle cx="74" cy="42" r="9" fill="#1e293b"/>
+          <circle cx="53" cy="55" r="2.5" fill="#0f172a"/><circle cx="67" cy="55" r="2.5" fill="#0f172a"/>
           <path d="M53 64 Q60 70 67 64" stroke="#7c2d12" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-          <!-- Retro Camera -->
           <rect x="46" y="88" width="28" height="18" rx="4" fill="#334155" stroke="#fff" stroke-width="2"/>
           <circle cx="60" cy="97" r="5.5" fill="#38bdf8" stroke="#e2e8f0" stroke-width="2"/>
         </svg>
       `,
       Seniors: `
         <svg viewBox="0 0 120 120" class="w-full h-full">
-          <defs>
-            <linearGradient id="bg-seniors" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#fda4af"/>
-              <stop offset="100%" stop-color="#fde68a"/>
-            </linearGradient>
-          </defs>
+          <defs><linearGradient id="bg-seniors" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fda4af"/><stop offset="100%" stop-color="#fde68a"/></linearGradient></defs>
           <rect width="120" height="120" fill="url(#bg-seniors)"/>
-          <!-- Floating Hot Air Balloons -->
           <g class="anim-float">
-            <ellipse cx="24" cy="28" rx="9" ry="11" fill="#ec4899"/>
-            <rect x="21" y="40" width="6" height="4" fill="#78350f"/>
-            <ellipse cx="96" cy="24" rx="8" ry="10" fill="#8b5cf6"/>
-            <rect x="93" y="35" width="6" height="4" fill="#78350f"/>
+            <ellipse cx="24" cy="28" rx="9" ry="11" fill="#ec4899"/><rect x="21" y="40" width="6" height="4" fill="#78350f"/>
+            <ellipse cx="96" cy="24" rx="8" ry="10" fill="#8b5cf6"/><rect x="93" y="35" width="6" height="4" fill="#78350f"/>
           </g>
           <path d="M0 95 Q60 80 120 95 L120 120 L0 120 Z" fill="#10b981"/>
-          <!-- Joyful Senior Couple in Sun Hats -->
-          <!-- Gentleman -->
-          <circle cx="42" cy="60" r="14" fill="#c68642"/>
-          <path d="M28 53 Q42 42 56 53 Z" fill="#e2e8f0"/>
-          <ellipse cx="42" cy="48" rx="18" ry="4" fill="#fef08a"/>
-          <circle cx="37" cy="60" r="2" fill="#0f172a"/>
-          <circle cx="47" cy="60" r="2" fill="#0f172a"/>
+          <circle cx="42" cy="60" r="14" fill="#c68642"/><path d="M28 53 Q42 42 56 53 Z" fill="#e2e8f0"/><ellipse cx="42" cy="48" rx="18" ry="4" fill="#fef08a"/>
+          <circle cx="37" cy="60" r="2" fill="#0f172a"/><circle cx="47" cy="60" r="2" fill="#0f172a"/>
           <path d="M36 66 Q42 64 48 66" stroke="#cbd5e1" stroke-width="2.5" fill="none" stroke-linecap="round"/>
           <path d="M25 104 C25 76 59 76 59 104 Z" fill="#0284c7"/>
-          <!-- Lady -->
-          <circle cx="78" cy="62" r="13.5" fill="#d99b66"/>
-          <path d="M64 56 Q78 44 92 56 Z" fill="#cbd5e1"/>
-          <ellipse cx="78" cy="50" rx="17" ry="4" fill="#f472b6"/>
-          <circle cx="73" cy="62" r="2" fill="#0f172a"/>
-          <circle cx="83" cy="62" r="2" fill="#0f172a"/>
+          <circle cx="78" cy="62" r="13.5" fill="#d99b66"/><path d="M64 56 Q78 44 92 56 Z" fill="#cbd5e1"/><ellipse cx="78" cy="50" rx="17" ry="4" fill="#f472b6"/>
+          <circle cx="73" cy="62" r="2" fill="#0f172a"/><circle cx="83" cy="62" r="2" fill="#0f172a"/>
           <path d="M73 68 Q78 72 83 68" stroke="#7c2d12" stroke-width="2" fill="none" stroke-linecap="round"/>
           <path d="M61 104 C61 78 95 78 95 104 Z" fill="#a855f7"/>
         </svg>
@@ -708,55 +802,168 @@
       { id: 'Seniors', emoji: '🌟', ringColor: 'ring-amber-500', badgeColor: 'bg-amber-500' }
     ];
 
+    const INDIAN_HUBS = {
+      DEL: { name: 'Delhi (DEL)', coords: [28.5562, 77.1000] },
+      BOM: { name: 'Mumbai (BOM)', coords: [19.0896, 72.8656] },
+      BLR: { name: 'Bengaluru (BLR)', coords: [13.1986, 77.7066] },
+      HYD: { name: 'Hyderabad (HYD)', coords: [17.2403, 78.4294] },
+      MAA: { name: 'Chennai (MAA)', coords: [12.9941, 80.1709] }
+    };
+
     const DESTINATIONS = [
       {
-        name: 'Singapore',
-        emoji: '🦁',
-        season: 'Feb – Apr',
+        name: 'Singapore', emoji: '🦁', season: 'Feb – Apr',
         vibe: 'Skyline Magic & Garden Wonders',
-        image: 'https://images.unsplash.com/photo-1525625293386-3f8f99389edd?auto=format&fit=crop&w=900&q=80'
+        image: 'https://images.unsplash.com/photo-1525625293386-3f8f99389edd?auto=format&fit=crop&w=900&q=80',
+        center: [1.31, 103.85], zoom: 11,
+        currency: { code: 'SGD', rateFromInr: 0.016, symbol: 'S$' },
+        airport: { code: 'SIN', name: 'Changi International Airport', coords: [1.3644, 103.9915], duration: '5h 30m Direct', roundTripInr: 24500, airlines: 'Singapore Airlines · Air India · IndiGo' },
+        packing: ['Breathable cotton tees', 'Comfortable walking shoes', 'Type G UK plug adapter', 'Compact umbrella', 'Passport + SG Arrival Card'],
+        places: [
+          { name: 'Marina Bay Sands & SkyPark', tag: 'Skyline', desc: 'Iconic rooftop observation deck & evening Spectra laser show.', coords: [1.2834, 103.8607] },
+          { name: 'Gardens by the Bay', tag: 'Nature', desc: 'Futuristic Supertree Grove, Cloud Forest waterfall & Flower Dome.', coords: [1.2816, 103.8636] },
+          { name: 'Sentosa Island & Universal Studios', tag: 'Theme Park', desc: 'Cable car views, thrilling movie rides & Siloso Beach.', coords: [1.2540, 103.8238] },
+          { name: 'Jewel Changi Rain Vortex', tag: 'Landmark', desc: 'World’s tallest indoor waterfall surrounded by lush Canopy Park.', coords: [1.3602, 103.9898] },
+          { name: 'Little India & Haji Lane', tag: 'Culture', desc: 'Vibrant heritage murals, spice lanes & boutique cafes.', coords: [1.3066, 103.8518] },
+          { name: 'Orchard Road & Clarke Quay', tag: 'Shopping', desc: 'Flagship malls by day and breezy riverside dining by night.', coords: [1.3048, 103.8318] }
+        ],
+        hotels: [
+          { name: 'Hotel Boss Singapore', tier: 'Value', area: 'Lavender MRT', rating: '4.3 ★', priceInr: 8500, coords: [1.3054, 103.8602] },
+          { name: 'PARKROYAL Collection Pickering', tier: 'Boutique', area: 'Chinatown', rating: '4.7 ★', priceInr: 19500, coords: [1.2856, 103.8465] },
+          { name: 'Marina Bay Sands Hotel', tier: 'Luxury', area: 'Marina Bay', rating: '4.9 ★', priceInr: 44000, coords: [1.2834, 103.8607] }
+        ]
       },
       {
-        name: 'Bali',
-        emoji: '🌺',
-        season: 'Apr – Oct',
+        name: 'Bali', emoji: '🌺', season: 'Apr – Oct',
         vibe: 'Tropical Shores & Temple Sunsets',
-        image: 'https://images.unsplash.com/photo-1646715589840-8d33f1e421e7?auto=format&fit=crop&w=900&q=80'
+        image: 'https://images.unsplash.com/photo-1646715589840-8d33f1e421e7?auto=format&fit=crop&w=900&q=80',
+        center: [-8.62, 115.22], zoom: 10,
+        currency: { code: 'IDR', rateFromInr: 188, symbol: 'Rp ' },
+        airport: { code: 'DPS', name: 'Ngurah Rai Bali Airport', coords: [-8.7482, 115.1672], duration: '7h 15m (1-stop / Direct)', roundTripInr: 28000, airlines: 'IndiGo · Air India · Malaysia Airlines' },
+        packing: ['Breezy linen outfits', 'Reef-safe SPF 50 sunscreen', 'Modest sarong for temples', 'Type C/F travel adapter', 'Waterproof dry bag'],
+        places: [
+          { name: 'Tanah Lot Sea Temple', tag: 'Temple', desc: 'Dramatic oceanfront Hindu shrine perched on crashing waves.', coords: [-8.6212, 115.0868] },
+          { name: 'Tegallalang Rice Terraces', tag: 'Nature', desc: 'Emerald stepped paddies & famous Ubud jungle swings.', coords: [-8.4312, 115.2793] },
+          { name: 'Uluwatu Cliff Temple', tag: 'Sunset', desc: 'Cliffside ocean views & traditional Kecak fire dance at dusk.', coords: [-8.8291, 115.0849] },
+          { name: 'Nusa Penida & Kelingking', tag: 'Island', desc: 'Turquoise bays, manta snorkeling & dramatic T-Rex cliffs.', coords: [-8.7510, 115.4737] },
+          { name: 'Seminyak Beach & Cafes', tag: 'Beach', desc: 'Golden sand sunsets, surf vibes & trendy beachfront dining.', coords: [-8.6913, 115.1604] },
+          { name: 'Sacred Monkey Forest Ubud', tag: 'Wildlife', desc: 'Moss-covered jungle sanctuary & artisan Ubud markets.', coords: [-8.5186, 115.2587] }
+        ],
+        hotels: [
+          { name: 'Harris Hotel Seminyak', tier: 'Value', area: 'Seminyak', rating: '4.3 ★', priceInr: 4800, coords: [-8.6889, 115.1640] },
+          { name: 'Alaya Resort Ubud', tier: 'Boutique', area: 'Ubud Center', rating: '4.8 ★', priceInr: 12000, coords: [-8.5142, 115.2633] },
+          { name: 'AYANA Resort Bali', tier: 'Luxury', area: 'Jimbaran Cliff', rating: '4.9 ★', priceInr: 29000, coords: [-8.7866, 115.1388] }
+        ]
       },
       {
-        name: 'Maldives',
-        emoji: '🏝️',
-        season: 'Nov – Apr',
+        name: 'Maldives', emoji: '🏝️', season: 'Nov – Apr',
         vibe: 'Turquoise Lagoons & Island Serenity',
-        image: 'https://images.unsplash.com/photo-1595184979141-090792f6b578?auto=format&fit=crop&w=900&q=80'
+        image: 'https://images.unsplash.com/photo-1595184979141-090792f6b578?auto=format&fit=crop&w=900&q=80',
+        center: [4.15, 73.48], zoom: 9,
+        currency: { code: 'MVR', rateFromInr: 0.18, symbol: 'Rf ' },
+        airport: { code: 'MLE', name: 'Velana International Airport', coords: [4.1918, 73.5291], duration: '4h 10m Direct', roundTripInr: 22000, airlines: 'IndiGo · Maldivian · Air India' },
+        packing: ['Swimwear & cover-ups', 'Polarized sunglasses', 'Reef-safe sunblock', 'Waterproof phone pouch', 'IMUGA QR arrival pass'],
+        places: [
+          { name: 'Maafushi Coral Lagoon', tag: 'Snorkel', desc: 'Vibrant reefs, sandbank picnics & budget island water sports.', coords: [3.9416, 73.4907] },
+          { name: 'Banana Reef Dive Site', tag: 'Diving', desc: 'Crescent-shaped reef teeming with rays, sharks & corals.', coords: [4.2414, 73.5335] },
+          { name: 'Hulhumalé Turquoise Bay', tag: 'Beach', desc: 'Calm crystal waters minutes from Malé for parasailing.', coords: [4.2167, 73.5419] },
+          { name: 'Vaadhoo Sea of Stars', tag: 'Wonder', desc: 'Bioluminescent plankton glowing blue on night shores.', coords: [5.6083, 72.9904] },
+          { name: 'South Ari Atoll Reefs', tag: 'Marine', desc: 'Year-round gentle whale shark & manta ray snorkeling.', coords: [3.4833, 72.8333] },
+          { name: 'Malé Old Friday Mosque', tag: 'Heritage', desc: '17th-century coral-stone architecture & lively fish market.', coords: [4.1782, 73.5082] }
+        ],
+        hotels: [
+          { name: 'Kaani Grand Seaview', tier: 'Value', area: 'Maafushi Island', rating: '4.4 ★', priceInr: 9000, coords: [3.9442, 73.4919] },
+          { name: 'Kurumba Maldives', tier: 'Boutique', area: 'North Malé Atoll', rating: '4.8 ★', priceInr: 26500, coords: [4.2266, 73.5197] },
+          { name: 'Soneva Jani Water Villas', tier: 'Luxury', area: 'Noonu Atoll', rating: '5.0 ★', priceInr: 82000, coords: [5.7167, 73.4000] }
+        ]
       },
       {
-        name: 'Dubai',
-        emoji: '🏙️',
-        season: 'Nov – Mar',
+        name: 'Dubai', emoji: '🏙️', season: 'Nov – Mar',
         vibe: 'Desert Dunes & Skyline Thrills',
-        image: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=900&q=80'
+        image: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=900&q=80',
+        center: [25.18, 55.28], zoom: 11,
+        currency: { code: 'AED', rateFromInr: 0.043, symbol: 'AED ' },
+        airport: { code: 'DXB', name: 'Dubai International Airport', coords: [25.2532, 55.3657], duration: '3h 45m Direct', roundTripInr: 21500, airlines: 'Emirates · IndiGo · Air India' },
+        packing: ['Light breathable outfits', 'Evening jacket (winter)', 'Modest mosque attire', 'Sunglasses & sunscreen', 'UAE Tourist e-Visa print'],
+        places: [
+          { name: 'Burj Khalifa & Dubai Fountain', tag: 'Skyline', desc: 'World’s tallest tower 124th deck & choreographed lake show.', coords: [25.1972, 55.2744] },
+          { name: 'Museum of the Future', tag: 'Futuristic', desc: 'Iconic calligraphy torus showcasing AI & space exhibits.', coords: [25.2192, 55.2819] },
+          { name: 'Palm Jumeirah & Atlantis', tag: 'Island', desc: 'Aquaventure Waterpark, Lost Chambers & Palm boardwalk.', coords: [25.1304, 55.1171] },
+          { name: 'Dubai Marina & JBR Walk', tag: 'Waterfront', desc: 'Luxury yachts, Dhow dinner cruises & lively beachfront.', coords: [25.0805, 55.1403] },
+          { name: 'Al Fahidi & Gold Souk', tag: 'Heritage', desc: 'AED 1 Abra boat rides, wind-tower lanes & spice markets.', coords: [25.2711, 55.2981] },
+          { name: 'Lahbab Red Dunes Safari', tag: 'Adventure', desc: '4x4 dune bashing, sandboarding & starry Bedouin BBQ.', coords: [24.9467, 55.5586] }
+        ],
+        hotels: [
+          { name: 'Rove Downtown Dubai', tier: 'Value', area: 'Downtown', rating: '4.6 ★', priceInr: 8500, coords: [25.2028, 55.2820] },
+          { name: 'JW Marriott Marquis', tier: 'Boutique', area: 'Business Bay', rating: '4.8 ★', priceInr: 18500, coords: [25.1856, 55.2582] },
+          { name: 'Atlantis The Palm', tier: 'Luxury', area: 'Palm Jumeirah', rating: '4.9 ★', priceInr: 45000, coords: [25.1304, 55.1171] }
+        ]
       },
       {
-        name: 'Thailand',
-        emoji: '🐘',
-        season: 'Nov – Feb',
+        name: 'Thailand', emoji: '🐘', season: 'Nov – Feb',
         vibe: 'Golden Temples & Island Lagoons',
-        image: 'https://images.unsplash.com/photo-1644902617098-45abe72a7445?auto=format&fit=crop&w=900&q=80'
+        image: 'https://images.unsplash.com/photo-1644902617098-45abe72a7445?auto=format&fit=crop&w=900&q=80',
+        center: [10.8, 99.6], zoom: 6,
+        currency: { code: 'THB', rateFromInr: 0.40, symbol: '฿' },
+        airport: { code: 'BKK', name: 'Suvarnabhumi Bangkok Airport', coords: [13.6900, 100.7501], duration: '4h 15m Direct', roundTripInr: 19500, airlines: 'Thai Airways · IndiGo · Air India' },
+        packing: ['Quick-dry beachwear', 'Flip-flops & sandals', 'Light scarf for temples', 'Mosquito repellent', 'Waterproof phone case'],
+        places: [
+          { name: 'Grand Palace & Wat Arun', tag: 'Temples', desc: 'Glittering royal spires & riverside Chao Phraya sunset.', coords: [13.7500, 100.4913] },
+          { name: 'Damnoen Saduak Floating Market', tag: 'Market', desc: 'Traditional longtail boats brimming with tropical fruit.', coords: [13.5195, 99.9592] },
+          { name: 'Phuket Kata & Patong Coast', tag: 'Beaches', desc: 'Vibrant island shores, Thai massages & night markets.', coords: [7.8804, 98.2966] },
+          { name: 'Phi Phi Islands & Maya Bay', tag: 'Island Hop', desc: 'Emerald limestone lagoons & coral reef snorkeling.', coords: [7.7407, 98.7784] },
+          { name: 'Railay Beach Cliffs (Krabi)', tag: 'Adventure', desc: 'Turquoise coves framed by towering karst cliffs.', coords: [8.0119, 98.8375] },
+          { name: 'Chiang Mai Old City', tag: 'Culture', desc: 'Misty mountain temples, lantern festivals & night bazaars.', coords: [18.7883, 98.9853] }
+        ],
+        hotels: [
+          { name: 'Lub d Bangkok Siam', tier: 'Value', area: 'Bangkok Siam', rating: '4.4 ★', priceInr: 4200, coords: [13.7463, 100.5290] },
+          { name: 'Katathani Phuket Beach Resort', tier: 'Boutique', area: 'Kata Noi Beach', rating: '4.7 ★', priceInr: 11500, coords: [7.8075, 98.2994] },
+          { name: 'Rayavadee Krabi Resort', tier: 'Luxury', area: 'Railay Peninsula', rating: '4.9 ★', priceInr: 33000, coords: [8.0059, 98.8403] }
+        ]
       },
       {
-        name: 'Kashmir',
-        emoji: '🏔️',
-        season: 'Mar – Oct',
+        name: 'Kashmir', emoji: '🏔️', season: 'Mar – Oct',
         vibe: 'Snowy Peaks & Shikara Dreams',
-        image: 'https://images.unsplash.com/photo-1621232082074-1a7750ecc557?auto=format&fit=crop&w=900&q=80'
+        image: 'https://images.unsplash.com/photo-1621232082074-1a7750ecc557?auto=format&fit=crop&w=900&q=80',
+        center: [34.10, 74.82], zoom: 9,
+        currency: { code: 'INR', rateFromInr: 1, symbol: '₹' },
+        airport: { code: 'SXR', name: 'Srinagar Sheikh ul-Alam Airport', coords: [33.9871, 74.7742], duration: '1h 35m Direct (from DEL)', roundTripInr: 10500, airlines: 'IndiGo · Air India · SpiceJet' },
+        packing: ['Warm fleece & puffer jacket', 'Thermal inner layers', 'Sturdy grip boots', 'Lip balm & moisturizer', 'Valid Govt Photo ID'],
+        places: [
+          { name: 'Dal Lake & Shikara Ghats', tag: 'Lake', desc: 'Iconic floating lotus gardens, sunset shikaras & houseboats.', coords: [34.1106, 74.8683] },
+          { name: 'Gulmarg Gondola & Apharwat', tag: 'Snow & Ski', desc: 'Asia’s highest cable car to snowy Himalayan ridges.', coords: [34.0484, 74.3805] },
+          { name: 'Pahalgam Betaab Valley', tag: 'Valley', desc: 'Pine forests, crystal Lidder river & pony meadows.', coords: [34.0161, 75.3150] },
+          { name: 'Sonamarg Thajiwas Glacier', tag: 'Glacier', desc: 'Alpine meadows & sledding right up to icy glaciers.', coords: [34.2994, 75.2930] },
+          { name: 'Nishat Bagh Mughal Gardens', tag: 'Gardens', desc: 'Terraced chinar trees & flower beds overlooking Dal Lake.', coords: [34.1246, 74.8802] },
+          { name: 'Yousmarg Alpine Meadows', tag: 'Hidden Gem', desc: 'Peaceful flower meadows & mountain trails off the crowd.', coords: [33.8339, 74.6647] }
+        ],
+        hotels: [
+          { name: 'Cedarwood Dal Lake Houseboat', tier: 'Value', area: 'Dal Lake', rating: '4.5 ★', priceInr: 4500, coords: [34.1130, 74.8570] },
+          { name: 'Vivanta Dal View Srinagar', tier: 'Boutique', area: 'Kralsangri Hill', rating: '4.8 ★', priceInr: 15000, coords: [34.1047, 74.8920] },
+          { name: 'The Khyber Himalayan Resort', tier: 'Luxury', area: 'Gulmarg', rating: '4.9 ★', priceInr: 27000, coords: [34.0488, 74.3822] }
+        ]
       },
       {
-        name: 'Kerala',
-        emoji: '🌴',
-        season: 'Sep – Mar',
+        name: 'Kerala', emoji: '🌴', season: 'Sep – Mar',
         vibe: 'Misty Tea Hills & Backwater Bliss',
-        image: 'https://images.unsplash.com/photo-1593693397690-362cb9666fc2?auto=format&fit=crop&w=900&q=80'
+        image: 'https://images.unsplash.com/photo-1593693397690-362cb9666fc2?auto=format&fit=crop&w=900&q=80',
+        center: [9.65, 76.70], zoom: 8,
+        currency: { code: 'INR', rateFromInr: 1, symbol: '₹' },
+        airport: { code: 'COK', name: 'Cochin International Airport', coords: [10.1520, 76.4019], duration: '2h 05m Direct (from BOM)', roundTripInr: 9500, airlines: 'IndiGo · Air India Express · Akasa' },
+        packing: ['Light breathable cottons', 'Light sweater for Munnar', 'Mosquito repellent', 'Foldable rain umbrella', 'Valid Govt Photo ID'],
+        places: [
+          { name: 'Fort Kochi Fishing Nets', tag: 'Heritage', desc: 'Colonial spice streets, giant Chinese nets & Kathakali art.', coords: [9.9685, 76.2423] },
+          { name: 'Munnar Tea Estates', tag: 'Hills', desc: 'Rolling misty tea slopes, Eravikulam park & waterfalls.', coords: [10.0889, 77.0595] },
+          { name: 'Thekkady Periyar Lake', tag: 'Wildlife', desc: 'Spice plantation trails & misty jungle elephant boat safari.', coords: [9.5992, 77.1674] },
+          { name: 'Alleppey Backwater Canals', tag: 'Houseboat', desc: 'Private wooden kettuvallam cruise through palm lagoons.', coords: [9.4981, 76.3388] },
+          { name: 'Varkala Red Cliffs', tag: 'Beach', desc: 'Dramatic coastal laterite cliffs, surf & sunset cafes.', coords: [8.7379, 76.7163] },
+          { name: 'Athirappilly Waterfalls', tag: 'Waterfall', desc: 'Lush rainforest cascade often called India’s Niagara.', coords: [10.2851, 76.5698] }
+        ],
+        hotels: [
+          { name: 'Fort Kochi Heritage Homestay', tier: 'Value', area: 'Fort Kochi', rating: '4.5 ★', priceInr: 4000, coords: [9.9658, 76.2427] },
+          { name: 'SpiceTree Munnar Retreat', tier: 'Boutique', area: 'Munnar Hills', rating: '4.8 ★', priceInr: 13000, coords: [10.0315, 77.1292] },
+          { name: 'Kumarakom Lake Resort', tier: 'Luxury', area: 'Vembanad Lake', rating: '4.9 ★', priceInr: 25000, coords: [9.6175, 76.4301] }
+        ]
       }
     ];
 
@@ -893,11 +1100,18 @@
       nights: 5,
       budgetInr: 65000,
       interests: ['Beaches', 'Food', 'Relaxation'],
+      departureHub: 'DEL',
+      selectedPlaces: [],
+      selectedHotel: null,
+      activeExplorerTab: 'places',
+      activeMapLayer: 'all',
+      isGlobalMapView: false,
+      packedItems: {},
       itinerary: null,
       chatHistory: [
         {
           role: 'assistant',
-          text: "Hi! I'm JoyTrip, your friendly travel agent! 🌞 Tell me what kind of holiday vibe you want, ask about visas or budgets, or ask me to tweak any day of your itinerary!"
+          text: "Hi! I'm JoyTrip, your friendly travel agent! 🌞 Pick a destination on the global map, bookmark places or hotels you love, or ask me to plan & customize your trip!"
         }
       ],
       isPlanning: false,
@@ -922,6 +1136,21 @@
       nightsDisplay: document.getElementById('nights-display'),
       budgetInput: document.getElementById('budget-input'),
       interestsContainer: document.getElementById('interests-container'),
+      explorerDestName: document.getElementById('explorer-dest-name'),
+      explorerList: document.getElementById('explorer-list'),
+      mapPinnedCount: document.getElementById('map-pinned-count'),
+      mapGlobalBtn: document.getElementById('map-global-btn'),
+      mapZoomBtn: document.getElementById('map-zoom-btn'),
+      fxInrInput: document.getElementById('fx-inr-input'),
+      fxOutput: document.getElementById('fx-output'),
+      fxRateNote: document.getElementById('fx-rate-note'),
+      currencyBadge: document.getElementById('currency-badge'),
+      splitTotalBadge: document.getElementById('split-total-badge'),
+      budgetBars: document.getElementById('budget-bars'),
+      selectedHotelTag: document.getElementById('selected-hotel-tag'),
+      packingList: document.getElementById('packing-list'),
+      packProgress: document.getElementById('pack-progress'),
+      packBar: document.getElementById('pack-bar'),
       planBtn: document.getElementById('plan-btn'),
       loadingSection: document.getElementById('loading-section'),
       loadingSubtext: document.getElementById('loading-subtext'),
@@ -938,6 +1167,7 @@
       tipBestTime: document.getElementById('tip-best-time'),
       tipPacking: document.getElementById('tip-packing'),
       tipVisa: document.getElementById('tip-visa'),
+      printBtn: document.getElementById('print-btn'),
       copyWhatsappBtn: document.getElementById('copy-whatsapp-btn'),
       copyWhatsappLabel: document.getElementById('copy-whatsapp-label'),
       consultantForm: document.getElementById('consultant-form'),
@@ -955,17 +1185,425 @@
       chatSendBtn: document.getElementById('chat-send-btn')
     };
 
-    // =========================================================================
-    // 4. FORM & LIVE SPOTLIGHT RENDERING
-    // =========================================================================
+    function getDestObj(name = state.destination) {
+      return DESTINATIONS.find((d) => d.name === name) || DESTINATIONS[0];
+    }
+
     function formatInr(amount) {
       const num = Math.round(Number(amount) || 0);
       return '₹' + num.toLocaleString('en-IN');
     }
 
+    // =========================================================================
+    // 4. INTERACTIVE GLOBAL MAP (LEAFLET)
+    // =========================================================================
+    let mapInstance = null;
+    let mapLayerGroup = null;
+
+    function createEmojiIcon(emoji, extraClass = '', size = 34) {
+      return L.divIcon({
+        className: '',
+        html: `<div class="emoji-pin ${extraClass}" style="width:${size}px;height:${size}px;">${emoji}</div>`,
+        iconSize: [size, size],
+        iconAnchor: [size / 2, size / 2],
+        popupAnchor: [0, -size / 2]
+      });
+    }
+
+    function initGlobalMap() {
+      if (typeof L === 'undefined') {
+        document.getElementById('global-map').innerHTML =
+          '<div class="h-full flex items-center justify-center text-sm font-semibold text-slate-500 p-6 text-center">Interactive map loads when connected to the internet.</div>';
+        return;
+      }
+
+      const dest = getDestObj();
+      mapInstance = L.map('global-map', { scrollWheelZoom: false }).setView(dest.center, dest.zoom);
+
+      L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+        attribution: '&copy; OpenStreetMap &copy; CARTO',
+        maxZoom: 18
+      }).addTo(mapInstance);
+
+      mapLayerGroup = L.layerGroup().addTo(mapInstance);
+      renderMapMarkers(true);
+    }
+
+    function renderMapMarkers(fly = true) {
+      if (!mapInstance || !mapLayerGroup) return;
+      mapLayerGroup.clearLayers();
+
+      const dest = getDestObj();
+      const layer = state.activeMapLayer;
+      let pinCount = 0;
+
+      if (state.isGlobalMapView) {
+        // Show all 7 global destination pins so user can click anywhere on the world map
+        DESTINATIONS.forEach((d) => {
+          const isCurrent = d.name === state.destination;
+          const marker = L.marker(d.center, {
+            icon: createEmojiIcon(d.emoji, isCurrent ? 'ring-4 ring-pink-300' : '', isCurrent ? 40 : 34)
+          });
+          marker.bindPopup(`
+            <div style="min-width:165px">
+              <strong>${d.emoji} ${d.name}</strong><br/>
+              <span style="font-size:12px;color:#64748b">${d.vibe}</span><br/>
+              <span style="font-size:11px;color:#9333ea;font-weight:700">✈️ From ${formatInr(d.airport.roundTripInr)}</span><br/>
+              <button onclick="window.selectDestinationFromMap('${d.name}')" style="margin-top:6px;padding:4px 10px;border-radius:8px;background:#ec4899;color:#fff;font-weight:700;font-size:11px;border:none;cursor:pointer;">
+                Explore ${d.name}
+              </button>
+            </div>
+          `);
+          marker.on('click', () => selectDestination(d.name, false));
+          marker.addTo(mapLayerGroup);
+          pinCount++;
+        });
+        if (fly) mapInstance.flyTo([16, 78], 3, { duration: 1.1 });
+      } else {
+        // Show detailed Places, Hotels & Flight Route for selected destination
+        if (layer === 'all' || layer === 'places') {
+          dest.places.forEach((p) => {
+            const m = L.marker(p.coords, { icon: createEmojiIcon('📸') });
+            m.bindPopup(`
+              <div style="min-width:170px">
+                <div style="font-size:11px;font-weight:800;color:#db2777;text-transform:uppercase">${p.tag}</div>
+                <strong>${p.name}</strong>
+                <p style="font-size:12px;color:#475569;margin:4px 0 0">${p.desc}</p>
+              </div>
+            `);
+            m.addTo(mapLayerGroup);
+            pinCount++;
+          });
+        }
+
+        if (layer === 'all' || layer === 'hotels') {
+          dest.hotels.forEach((h) => {
+            const m = L.marker(h.coords, { icon: createEmojiIcon('🏨', 'emoji-pin-hotel') });
+            m.bindPopup(`
+              <div style="min-width:170px">
+                <div style="font-size:11px;font-weight:800;color:#7e22ce;text-transform:uppercase">${h.tier} Stay · ${h.rating}</div>
+                <strong>${h.name}</strong>
+                <div style="font-size:12px;color:#475569;margin-top:2px">📍 ${h.area}</div>
+                <div style="font-size:12px;font-weight:800;color:#059669;margin-top:4px">${formatInr(h.priceInr)} / night</div>
+              </div>
+            `);
+            m.addTo(mapLayerGroup);
+            pinCount++;
+          });
+        }
+
+        if (layer === 'all' || layer === 'flights') {
+          const hub = INDIAN_HUBS[state.departureHub] || INDIAN_HUBS.DEL;
+          const destAirport = L.marker(dest.airport.coords, { icon: createEmojiIcon('🛬', 'emoji-pin-flight') });
+          destAirport.bindPopup(`
+            <div style="min-width:175px">
+              <div style="font-size:11px;font-weight:800;color:#ea580c;text-transform:uppercase">Arrival Airport (${dest.airport.code})</div>
+              <strong>${dest.airport.name}</strong>
+              <div style="font-size:12px;color:#475569;margin-top:3px">⏱️ ${dest.airport.duration}</div>
+              <div style="font-size:12px;font-weight:800;color:#9333ea;margin-top:3px">Est. Return: ${formatInr(dest.airport.roundTripInr)}</div>
+            </div>
+          `);
+          destAirport.addTo(mapLayerGroup);
+
+          const originPin = L.marker(hub.coords, { icon: createEmojiIcon('🛫', 'emoji-pin-hub') });
+          originPin.bindPopup(`<strong>Departure: ${hub.name}</strong><br/><span style="font-size:12px">Flying to ${dest.airport.code}</span>`);
+          originPin.addTo(mapLayerGroup);
+
+          L.polyline([hub.coords, dest.airport.coords], {
+            color: '#f97316',
+            weight: 3,
+            dashArray: '8, 8',
+            opacity: 0.85
+          }).addTo(mapLayerGroup);
+          pinCount += 2;
+        }
+
+        if (fly) {
+          if (layer === 'flights') {
+            const hub = INDIAN_HUBS[state.departureHub] || INDIAN_HUBS.DEL;
+            mapInstance.fitBounds(L.latLngBounds([hub.coords, dest.airport.coords]).pad(0.25));
+          } else {
+            mapInstance.flyTo(dest.center, dest.zoom, { duration: 1.0 });
+          }
+        }
+      }
+
+      el.mapPinnedCount.textContent = `${pinCount} pins shown`;
+    }
+
+    function panMapTo(coords, zoom = 13) {
+      if (!mapInstance) return;
+      state.isGlobalMapView = false;
+      mapInstance.flyTo(coords, zoom, { duration: 0.8 });
+    }
+
+    window.selectDestinationFromMap = function (name) {
+      selectDestination(name, true);
+    };
+
+    function selectDestination(name, zoomIn = true) {
+      state.destination = name;
+      state.selectedPlaces = [];
+      state.selectedHotel = null;
+      if (zoomIn) state.isGlobalMapView = false;
+
+      renderDestinationGrid();
+      updateLiveSummary();
+      renderExplorerPanel();
+      renderCurrencyHelper();
+      renderBudgetSplit();
+      renderPackingChecklist();
+      renderMapMarkers(true);
+    }
+
+    // =========================================================================
+    // 5. EXPLORER PANEL (PLACES, HOTELS & FLIGHTS) & STUDIO TOOLS
+    // =========================================================================
+    function renderExplorerPanel() {
+      const dest = getDestObj();
+      el.explorerDestName.textContent = dest.name;
+
+      document.querySelectorAll('.explorer-tab').forEach((tab) => {
+        const active = tab.dataset.tab === state.activeExplorerTab;
+        tab.className = active
+          ? 'explorer-tab py-2 rounded-lg text-xs font-extrabold bg-gradient-to-r from-orange-500 to-pink-500 text-white shadow cursor-pointer'
+          : 'explorer-tab py-2 rounded-lg text-xs font-extrabold text-slate-600 hover:bg-slate-100 cursor-pointer';
+      });
+
+      if (state.activeExplorerTab === 'places') {
+        el.explorerList.innerHTML = dest.places
+          .map((p, idx) => {
+            const added = state.selectedPlaces.includes(p.name);
+            return `
+              <div class="bg-white rounded-xl p-3.5 border ${added ? 'border-pink-400 ring-2 ring-pink-100' : 'border-slate-200'} shadow-sm flex flex-col gap-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-pink-50 text-pink-600">${p.tag}</span>
+                    <h4 class="font-bold text-sm text-slate-800 mt-1">${p.name}</h4>
+                  </div>
+                  <button type="button" data-pan-place="${idx}" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-purple-100 text-purple-700 cursor-pointer shrink-0">
+                    📍 Map
+                  </button>
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed">${p.desc}</p>
+                <button type="button" data-toggle-place="${idx}" class="text-xs font-extrabold py-1.5 px-3 rounded-lg transition cursor-pointer self-start ${added ? 'bg-emerald-500 text-white' : 'bg-orange-50 text-orange-700 hover:bg-orange-500 hover:text-white'}">
+                  ${added ? '✓ Added to My Plan' : '+ Add to Plan'}
+                </button>
+              </div>
+            `;
+          })
+          .join('');
+
+        el.explorerList.querySelectorAll('[data-pan-place]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const p = dest.places[Number(btn.dataset.panPlace)];
+            state.activeMapLayer = 'all';
+            renderMapMarkers(false);
+            panMapTo(p.coords, 13);
+          });
+        });
+
+        el.explorerList.querySelectorAll('[data-toggle-place]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const p = dest.places[Number(btn.dataset.togglePlace)];
+            if (state.selectedPlaces.includes(p.name)) {
+              state.selectedPlaces = state.selectedPlaces.filter((x) => x !== p.name);
+            } else {
+              state.selectedPlaces.push(p.name);
+            }
+            renderExplorerPanel();
+          });
+        });
+      } else if (state.activeExplorerTab === 'hotels') {
+        el.explorerList.innerHTML = dest.hotels
+          .map((h, idx) => {
+            const chosen = state.selectedHotel && state.selectedHotel.name === h.name;
+            return `
+              <div class="bg-white rounded-xl p-3.5 border ${chosen ? 'border-purple-500 ring-2 ring-purple-100' : 'border-slate-200'} shadow-sm flex flex-col gap-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-50 text-purple-700">${h.tier} · ${h.rating}</span>
+                    <h4 class="font-bold text-sm text-slate-800 mt-1">${h.name}</h4>
+                    <div class="text-xs text-slate-500">📍 ${h.area}</div>
+                  </div>
+                  <div class="text-right shrink-0">
+                    <div class="text-sm font-extrabold text-emerald-600">${formatInr(h.priceInr)}</div>
+                    <div class="text-[10px] text-slate-400">per night</div>
+                  </div>
+                </div>
+                <div class="flex items-center gap-2 pt-1">
+                  <button type="button" data-select-hotel="${idx}" class="flex-1 text-xs font-extrabold py-1.5 px-3 rounded-lg transition cursor-pointer ${chosen ? 'bg-purple-600 text-white' : 'bg-purple-50 text-purple-700 hover:bg-purple-600 hover:text-white'}">
+                    ${chosen ? '✓ Selected Stay' : 'Select This Hotel'}
+                  </button>
+                  <button type="button" data-pan-hotel="${idx}" class="text-xs font-bold px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-pink-100 text-pink-700 cursor-pointer">
+                    📍 Map
+                  </button>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+
+        el.explorerList.querySelectorAll('[data-pan-hotel]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const h = dest.hotels[Number(btn.dataset.panHotel)];
+            panMapTo(h.coords, 14);
+          });
+        });
+
+        el.explorerList.querySelectorAll('[data-select-hotel]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const h = dest.hotels[Number(btn.dataset.selectHotel)];
+            state.selectedHotel = h;
+            renderExplorerPanel();
+            renderBudgetSplit();
+          });
+        });
+      } else {
+        const hub = INDIAN_HUBS[state.departureHub] || INDIAN_HUBS.DEL;
+        const hubButtons = Object.entries(INDIAN_HUBS)
+          .map(([code, info]) => {
+            const active = state.departureHub === code;
+            return `<button type="button" data-hub="${code}" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold cursor-pointer transition ${active ? 'bg-orange-500 text-white shadow' : 'bg-slate-100 text-slate-700 hover:bg-orange-100'}">${code}</button>`;
+          })
+          .join('');
+
+        el.explorerList.innerHTML = `
+          <div class="bg-white rounded-xl p-4 border border-slate-200 shadow-sm space-y-3">
+            <div>
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-orange-600 mb-1.5">Departure City (India)</div>
+              <div class="flex flex-wrap gap-1.5">${hubButtons}</div>
+            </div>
+            <div class="bg-gradient-to-r from-orange-50 to-amber-50 border border-orange-200 rounded-xl p-3.5">
+              <div class="flex items-center justify-between text-xs font-extrabold text-slate-700">
+                <span>🛫 ${hub.name}</span>
+                <span>➝</span>
+                <span>🛬 ${dest.airport.code}</span>
+              </div>
+              <div class="text-xs text-slate-600 mt-1.5 font-medium">${dest.airport.name}</div>
+              <div class="mt-2.5 flex items-center justify-between">
+                <span class="text-xs font-bold text-orange-700">⏱️ ${dest.airport.duration}</span>
+                <span class="text-sm font-extrabold text-purple-700">${formatInr(dest.airport.roundTripInr)} return</span>
+              </div>
+              <div class="text-[11px] text-slate-500 mt-1.5">Airlines: ${dest.airport.airlines}</div>
+            </div>
+            <button type="button" id="show-flight-arc-btn" class="w-full py-2 rounded-xl bg-gradient-to-r from-orange-500 to-pink-500 text-white text-xs font-extrabold shadow cursor-pointer">
+              ✈️ Show Flight Route on Global Map
+            </button>
+          </div>
+        `;
+
+        el.explorerList.querySelectorAll('[data-hub]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.departureHub = btn.dataset.hub;
+            renderExplorerPanel();
+            renderMapMarkers(true);
+          });
+        });
+
+        document.getElementById('show-flight-arc-btn').addEventListener('click', () => {
+          state.isGlobalMapView = false;
+          state.activeMapLayer = 'flights';
+          updateLayerButtons();
+          renderMapMarkers(true);
+        });
+      }
+    }
+
+    function updateLayerButtons() {
+      document.querySelectorAll('.map-layer-btn').forEach((btn) => {
+        const active = btn.dataset.layer === state.activeMapLayer;
+        btn.className = active
+          ? 'map-layer-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-pink-100 text-pink-700 cursor-pointer'
+          : 'map-layer-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 cursor-pointer';
+      });
+    }
+
+    function renderCurrencyHelper() {
+      const dest = getDestObj();
+      const fx = dest.currency;
+      const inrVal = Math.max(0, Number(el.fxInrInput.value) || 0);
+      const converted = Math.round(inrVal * fx.rateFromInr);
+
+      el.currencyBadge.textContent = `INR → ${fx.code}`;
+      el.fxOutput.textContent = `${fx.symbol}${converted.toLocaleString('en-IN')} ${fx.code}`;
+      el.fxRateNote.textContent = fx.code === 'INR'
+        ? 'Domestic destination — prices are directly in INR!'
+        : `Approx. 1 INR ≈ ${fx.rateFromInr} ${fx.code}`;
+    }
+
+    function renderBudgetSplit() {
+      const dest = getDestObj();
+      const budget = Math.max(15000, Number(state.budgetInr) || 65000);
+      const flightCost = Math.min(Math.round(budget * 0.45), dest.airport.roundTripInr);
+      const hotelPerNight = state.selectedHotel ? state.selectedHotel.priceInr : Math.round((budget * 0.35) / state.nights);
+      const stayCost = Math.round((hotelPerNight * state.nights) / (state.group === 'Solo' ? 1 : 2));
+      const activitiesFood = Math.max(4000, budget - flightCost - stayCost);
+      const displayTotal = flightCost + stayCost + activitiesFood;
+
+      el.splitTotalBadge.textContent = formatInr(displayTotal);
+      el.selectedHotelTag.textContent = state.selectedHotel ? state.selectedHotel.name : 'Auto-matched';
+
+      const rows = [
+        { label: `✈️ Flights (${state.departureHub} ➝ ${dest.airport.code})`, val: flightCost, color: 'bg-orange-500' },
+        { label: `🏨 Stays (${state.nights} Nights share)`, val: stayCost, color: 'bg-pink-500' },
+        { label: `🍜 Food, Tours & Local Travel`, val: activitiesFood, color: 'bg-purple-600' }
+      ];
+
+      el.budgetBars.innerHTML = rows
+        .map((r) => {
+          const pct = Math.max(8, Math.min(100, Math.round((r.val / displayTotal) * 100)));
+          return `
+            <div>
+              <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                <span>${r.label}</span>
+                <span>${formatInr(r.val)}</span>
+              </div>
+              <div class="h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full ${r.color} rounded-full" style="width:${pct}%"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderPackingChecklist() {
+      const dest = getDestObj();
+      const items = dest.packing;
+      const doneCount = items.filter((item) => state.packedItems[`${dest.name}:${item}`]).length;
+
+      el.packProgress.textContent = `${doneCount} / ${items.length} Packed`;
+      el.packBar.style.width = `${Math.round((doneCount / items.length) * 100)}%`;
+
+      el.packingList.innerHTML = items
+        .map((item, i) => {
+          const key = `${dest.name}:${item}`;
+          const checked = Boolean(state.packedItems[key]);
+          return `
+            <label class="flex items-center gap-2.5 p-2 rounded-xl bg-slate-50 hover:bg-emerald-50/60 cursor-pointer text-xs font-semibold transition">
+              <input type="checkbox" data-pack-idx="${i}" ${checked ? 'checked' : ''} class="w-4 h-4 accent-emerald-500 rounded cursor-pointer" />
+              <span class="${checked ? 'line-through text-slate-400' : 'text-slate-700'}">${item}</span>
+            </label>
+          `;
+        })
+        .join('');
+
+      el.packingList.querySelectorAll('input').forEach((cb) => {
+        cb.addEventListener('change', () => {
+          const item = items[Number(cb.dataset.packIdx)];
+          state.packedItems[`${dest.name}:${item}`] = cb.checked;
+          renderPackingChecklist();
+        });
+      });
+    }
+
+    // =========================================================================
+    // 6. FORM & LIVE SPOTLIGHT RENDERING
+    // =========================================================================
     function updateLiveSummary() {
       const groupObj = TRAVEL_GROUPS.find((g) => g.id === state.group) || TRAVEL_GROUPS[0];
-      const destObj = DESTINATIONS.find((d) => d.name === state.destination) || DESTINATIONS[0];
+      const destObj = getDestObj();
 
       el.pillGroup.textContent = `${groupObj.emoji} ${groupObj.id}`;
       el.pillDest.textContent = `${destObj.emoji} ${destObj.name}`;
@@ -989,11 +1627,7 @@
         const labelClass = isSelected ? 'text-purple-700 font-extrabold' : 'text-slate-600 font-bold';
 
         return `
-          <button
-            type="button"
-            data-group="${g.id}"
-            class="hover-lift flex flex-col items-center gap-1.5 cursor-pointer focus:outline-none"
-          >
+          <button type="button" data-group="${g.id}" class="hover-lift flex flex-col items-center gap-1.5 cursor-pointer focus:outline-none">
             <div class="relative w-14 h-14 sm:w-16 sm:h-16 rounded-2xl overflow-hidden bg-white transition-all duration-200 ${frameClass}">
               ${GROUP_SVGS[g.id]}
               ${isSelected ? `<span class="absolute bottom-0.5 right-0.5 w-5 h-5 rounded-full ${g.badgeColor} text-white text-[10px] font-extrabold flex items-center justify-center ring-2 ring-white shadow">✓</span>` : ''}
@@ -1008,6 +1642,7 @@
           state.group = btn.dataset.group;
           renderGroupButtons();
           updateLiveSummary();
+          renderBudgetSplit();
         });
       });
     }
@@ -1019,11 +1654,7 @@
           ? 'bg-gradient-to-r from-pink-500 to-purple-600 text-white border-transparent shadow-lg scale-[1.02]'
           : 'bg-slate-50 hover:bg-pink-50 text-slate-700 border-slate-200';
         return `
-          <button
-            type="button"
-            data-destination="${dest.name}"
-            class="hover-lift flex items-center gap-2 px-3 py-2.5 rounded-xl border-2 font-bold text-xs sm:text-sm cursor-pointer ${cardClass}"
-          >
+          <button type="button" data-destination="${dest.name}" class="hover-lift flex items-center gap-2 px-3 py-2.5 rounded-xl border-2 font-bold text-xs sm:text-sm cursor-pointer ${cardClass}">
             <span class="text-base">${dest.emoji}</span>
             <span class="truncate">${dest.name}</span>
           </button>
@@ -1031,11 +1662,7 @@
       }).join('');
 
       el.destinationGrid.querySelectorAll('button').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.destination = btn.dataset.destination;
-          renderDestinationGrid();
-          updateLiveSummary();
-        });
+        btn.addEventListener('click', () => selectDestination(btn.dataset.destination, true));
       });
     }
 
@@ -1048,15 +1675,7 @@
           const cls = active
             ? 'bg-orange-500 text-white shadow-md scale-105'
             : 'bg-white text-orange-700 border border-orange-200 hover:bg-orange-100';
-          return `
-            <button
-              type="button"
-              data-nights="${n}"
-              class="py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer ${cls}"
-            >
-              ${n}N
-            </button>
-          `;
+          return `<button type="button" data-nights="${n}" class="py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer ${cls}">${n}N</button>`;
         })
         .join('');
 
@@ -1065,6 +1684,7 @@
           state.nights = Number(btn.dataset.nights);
           renderNightsPills();
           updateLiveSummary();
+          renderBudgetSplit();
         });
       });
     }
@@ -1076,11 +1696,7 @@
           ? 'bg-gradient-to-r from-pink-500 to-purple-600 text-white border-transparent shadow-md'
           : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-pink-50 hover:border-pink-200';
         return `
-          <button
-            type="button"
-            data-interest="${item.id}"
-            class="hover-lift inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border-2 font-bold text-xs sm:text-sm cursor-pointer ${classes}"
-          >
+          <button type="button" data-interest="${item.id}" class="hover-lift inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border-2 font-bold text-xs sm:text-sm cursor-pointer ${classes}">
             <span>${item.emoji}</span>
             <span>${item.id}</span>
           </button>
@@ -1091,9 +1707,7 @@
         btn.addEventListener('click', () => {
           const id = btn.dataset.interest;
           if (state.interests.includes(id)) {
-            if (state.interests.length > 1) {
-              state.interests = state.interests.filter((x) => x !== id);
-            }
+            if (state.interests.length > 1) state.interests = state.interests.filter((x) => x !== id);
           } else {
             state.interests.push(id);
           }
@@ -1103,7 +1717,7 @@
     }
 
     // =========================================================================
-    // 5. AI INTEGRATION (WITH SAFE JSON PARSE & BUILT-IN SMART FALLBACK)
+    // 7. AI ITINERARY ENGINE (ANTHROPIC + SMART CLIENT GENERATOR)
     // =========================================================================
     function safeParseJson(rawText) {
       try {
@@ -1116,7 +1730,6 @@
         }
         return JSON.parse(cleaned);
       } catch (err) {
-        console.error('JSON parse error:', err);
         return null;
       }
     }
@@ -1130,28 +1743,18 @@
           'anthropic-version': '2023-06-01',
           'anthropic-dangerous-direct-browser-access': 'true'
         },
-        body: JSON.stringify({
-          model: ANTHROPIC_MODEL,
-          max_tokens: MAX_TOKENS,
-          system,
-          messages
-        })
+        body: JSON.stringify({ model: ANTHROPIC_MODEL, max_tokens: MAX_TOKENS, system, messages })
       });
-
-      if (!response.ok) {
-        throw new Error(`API error (${response.status})`);
-      }
-
+      if (!response.ok) throw new Error(`API error (${response.status})`);
       const data = await response.json();
       const textBlock = data?.content?.find((c) => c.type === 'text');
-      if (!textBlock || !textBlock.text) {
-        throw new Error('Empty AI response');
-      }
+      if (!textBlock?.text) throw new Error('Empty AI response');
       return textBlock.text;
     }
 
     function buildSmartLocalItinerary() {
       const bp = DESTINATION_BLUEPRINTS[state.destination] || DESTINATION_BLUEPRINTS.Bali;
+      const dest = getDestObj();
       const targetBudget = Math.max(15000, Number(state.budgetInr) || 65000);
       const perDayBase = Math.round((targetBudget * 0.92) / state.nights / 500) * 500;
 
@@ -1173,11 +1776,16 @@
         const costInr = Math.max(2500, perDayBase + variance);
 
         const acts = [...template.activities];
-        if (i > 0 && extraPool.length > 0 && i < state.nights - 1) {
+        if (state.selectedPlaces[i]) {
+          acts[0] = `Visit ${state.selectedPlaces[i]} (your map pick)`;
+        } else if (i > 0 && extraPool.length > 0 && i < state.nights - 1) {
           acts[1] = extraPool[i % extraPool.length];
         }
+        if (i === 0 && state.selectedHotel) {
+          acts[0] = `Check in at ${state.selectedHotel.name} (${state.selectedHotel.area})`;
+        }
         if (i === state.nights - 1 && state.nights > 5) {
-          acts[1] = 'Souvenir shopping & airport departure transfer';
+          acts[1] = `Souvenir shopping & transfer to ${dest.airport.code} airport`;
         }
 
         days.push({
@@ -1214,7 +1822,7 @@
         }));
         updated.totalPerPersonInr = updated.days.reduce((s, d) => s + d.costInr, 0);
         didUpdate = true;
-        reply = `Done! 💸 I trimmed stays & swapped in great local eateries to bring your ${state.destination} total down to ${formatInr(updated.totalPerPersonInr)} per person. Check the updated plan!`;
+        reply = `Done! 💸 I trimmed stays & swapped in great local eateries to bring your ${state.destination} total down to ${formatInr(updated.totalPerPersonInr)} per person.`;
       } else if (q.includes('adventure') || q.includes('water sport') || q.includes('thrill') || q.includes('kayak') || q.includes('dive')) {
         const targetIdx = Math.min(1, updated.days.length - 1);
         updated.days[targetIdx].title = 'Adventure & Water Sports Rush';
@@ -1225,7 +1833,7 @@
         updated.days[targetIdx].costInr += 2500;
         updated.totalPerPersonInr = updated.days.reduce((s, d) => s + d.costInr, 0);
         didUpdate = true;
-        reply = `Woohoo! 🪂 I added exciting water sports & outdoor adventure to Day ${targetIdx + 1}! Your updated itinerary is live on screen.`;
+        reply = `Woohoo! 🪂 I added exciting water sports & outdoor adventure to Day ${targetIdx + 1}!`;
       } else if (q.includes('relax') || q.includes('chill') || q.includes('slow') || q.includes('spa')) {
         const dayMatch = q.match(/day\s*(\d+)/);
         const idx = dayMatch ? Math.min(Math.max(0, Number(dayMatch[1]) - 1), updated.days.length - 1) : Math.min(1, updated.days.length - 1);
@@ -1235,31 +1843,29 @@
           'Rejuvenating spa session & sunset beach café'
         ];
         didUpdate = true;
-        reply = `All set! 🧘 I made Day ${idx + 1} super relaxed with a slow morning, spa time, and an easy sunset café evening.`;
+        reply = `All set! 🧘 I made Day ${idx + 1} super relaxed with a slow morning, spa time, and an easy sunset evening.`;
       } else if (q.includes('best time') || q.includes('weather') || q.includes('season') || q.includes('month')) {
-        reply = `🌤️ For ${state.destination}, the best time to visit is ${bp.tips.bestTime} Want me to adjust the activities for a specific month?`;
+        reply = `🌤️ Best time for ${state.destination}: ${bp.tips.bestTime}`;
       } else if (q.includes('visa') || q.includes('passport')) {
-        reply = `🛂 Visa basics for ${state.destination}: ${bp.tips.visa} Make sure your passport has at least 6 months validity!`;
-      } else if (q.includes('pack') || q.includes('clothes') || q.includes('bring')) {
-        reply = `🎒 Packing tips for ${state.destination}: ${bp.tips.packing}`;
+        reply = `🛂 Visa basics for ${state.destination}: ${bp.tips.visa}`;
+      } else if (q.includes('hotel') || q.includes('stay')) {
+        const h = getDestObj().hotels[1];
+        reply = `🏨 Popular stay in ${state.destination}: ${h.name} in ${h.area} (~${formatInr(h.priceInr)}/night). Pick any hotel in the Global Map Explorer to include it!`;
+      } else if (q.includes('flight') || q.includes('airport')) {
+        const dest = getDestObj();
+        reply = `✈️ Flights from ${state.departureHub} to ${dest.airport.code} take ~${dest.airport.duration} (around ${formatInr(dest.airport.roundTripInr)} return).`;
       } else {
         if (!state.itinerary) {
           didUpdate = true;
-          reply = `I've whipped up a ${state.nights}-night ${state.destination} plan for your ${state.group} trip right on screen! 🌞 Tell me if you want it cheaper, more adventurous, or more relaxed!`;
+          reply = `I've generated a ${state.nights}-night ${state.destination} plan right on screen! 🌞 Ask me to make it cheaper, add adventure, or ask about hotels & flights!`;
         } else {
-          reply = `I'd love to help tailor your ${state.destination} trip! 🌞 You can ask me things like "make day 2 relaxed", "add a water sport", "reduce the cost", or ask about visas and best months to visit!`;
+          reply = `I'm here to help with your ${state.destination} trip! 🌞 Ask me "make day 2 relaxed", "add adventure", "reduce the cost", or ask about visas, hotels & flights.`;
         }
       }
 
-      return {
-        reply,
-        updatedItinerary: didUpdate ? updated : null
-      };
+      return { reply, updatedItinerary: didUpdate ? updated : null };
     }
 
-    // =========================================================================
-    // 6. GENERATE & RENDER ITINERARY
-    // =========================================================================
     let loadingInterval = null;
 
     function startLoadingUI() {
@@ -1302,43 +1908,17 @@
 
       try {
         let parsed = null;
-
         if (ANTHROPIC_API_KEY) {
           const systemPrompt =
-            'You are TripCraft, an expert holiday planner for travelers from India. ' +
-            'Return ONLY valid raw JSON (no markdown fences, no commentary). ' +
-            'Keep every string concise (2 activities per day, max 8 words each) so the full JSON fits easily within 1000 tokens.';
-
+            'You are TripCraft, an expert holiday planner for travelers from India. Return ONLY valid raw JSON (no markdown fences, no commentary). Keep every string concise (2 activities per day, max 8 words each) so the full JSON fits easily within 1000 tokens.';
           const userPrompt = `Plan a ${state.nights}-night holiday to ${state.destination} for a ${state.group} traveler group.
-Target budget per person: ₹${state.budgetInr} INR.
-Interests: ${state.interests.join(', ')}.
-
-Return strictly this JSON structure with exactly ${state.nights} day cards (day 1 to ${state.nights}):
-{
-  "title": "Catchy Trip Title",
-  "totalPerPersonInr": 62000,
-  "days": [
-    {
-      "day": 1,
-      "title": "Short Day Title",
-      "activities": ["Activity 1", "Activity 2"],
-      "meals": "Short meal highlights",
-      "costInr": 11000
-    }
-  ],
-  "tips": {
-    "bestTime": "Short best months to visit",
-    "packing": "Short packing essentials",
-    "visa": "Short visa basics for Indian passport holders"
-  }
-}`;
-          const raw = await callAnthropic({
-            system: systemPrompt,
-            messages: [{ role: 'user', content: userPrompt }]
-          });
+Target budget per person: ₹${state.budgetInr} INR. Interests: ${state.interests.join(', ')}.
+Selected places: ${state.selectedPlaces.join(', ') || 'top highlights'}. Selected hotel: ${state.selectedHotel?.name || 'best value'}.
+Return strictly JSON with title, totalPerPersonInr, days[] (exactly ${state.nights} day cards), and tips{bestTime,packing,visa}.`;
+          const raw = await callAnthropic({ system: systemPrompt, messages: [{ role: 'user', content: userPrompt }] });
           parsed = safeParseJson(raw);
         } else {
-          await new Promise((r) => setTimeout(r, 850));
+          await new Promise((r) => setTimeout(r, 750));
           parsed = buildSmartLocalItinerary();
         }
 
@@ -1357,22 +1937,21 @@ Return strictly this JSON structure with exactly ${state.nights} day cards (day 
     }
 
     function renderItinerary(plan, isUpdate = false) {
-      const destObj = DESTINATIONS.find((d) => d.name === state.destination) || DESTINATIONS[0];
+      const destObj = getDestObj();
 
       el.heroImage.style.display = '';
       el.heroImage.src = destObj.image;
       el.heroImage.alt = destObj.name;
       el.itineraryTitle.textContent = plan.title || `${state.nights}-Night ${state.destination} Getaway`;
 
-      const computedTotal =
-        plan.totalPerPersonInr ||
-        plan.days.reduce((sum, d) => sum + (Number(d.costInr) || 0), 0);
+      const computedTotal = plan.totalPerPersonInr || plan.days.reduce((sum, d) => sum + (Number(d.costInr) || 0), 0);
       el.totalPriceDisplay.textContent = formatInr(computedTotal);
 
       el.heroBadges.innerHTML = `
         <span class="px-2.5 py-1 rounded-full bg-white/20 backdrop-blur-md">${destObj.emoji} ${state.destination}</span>
         <span class="px-2.5 py-1 rounded-full bg-white/20 backdrop-blur-md">👥 ${state.group}</span>
         <span class="px-2.5 py-1 rounded-full bg-white/20 backdrop-blur-md">🌙 ${state.nights} Nights</span>
+        ${state.selectedHotel ? `<span class="px-2.5 py-1 rounded-full bg-white/20 backdrop-blur-md">🏨 ${escapeHtml(state.selectedHotel.name)}</span>` : ''}
       `;
 
       const cardAccents = [
@@ -1441,7 +2020,7 @@ Return strictly this JSON structure with exactly ${state.nights} day cards (day 
     }
 
     // =========================================================================
-    // 7. AI TRAVEL AGENT CHAT ("JoyTrip, your travel agent")
+    // 8. JOYTRIP CHAT & EXPORT
     // =========================================================================
     function toggleChat(forceOpen) {
       const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : el.chatPanel.classList.contains('hidden');
@@ -1457,8 +2036,7 @@ Return strictly this JSON structure with exactly ${state.nights} day cards (day 
     function renderChatMessages() {
       const html = state.chatHistory
         .map((msg) => {
-          const isUser = msg.role === 'user';
-          if (isUser) {
+          if (msg.role === 'user') {
             return `
               <div class="flex justify-end">
                 <div class="max-w-[82%] bg-gradient-to-r from-pink-500 to-purple-600 text-white text-sm px-4 py-2.5 rounded-2xl rounded-br-sm shadow-sm">
@@ -1479,14 +2057,7 @@ Return strictly this JSON structure with exactly ${state.nights} day cards (day 
         .join('');
 
       const typingHtml = state.isChatting
-        ? `
-          <div class="flex justify-start items-end gap-2">
-            <div class="w-7 h-7 rounded-full bg-orange-100 flex items-center justify-center text-sm shrink-0">🌞</div>
-            <div class="bg-white border border-slate-200 text-slate-500 text-xs font-semibold px-4 py-2.5 rounded-2xl rounded-bl-sm shadow-sm animate-pulse">
-              JoyTrip is typing...
-            </div>
-          </div>
-        `
+        ? `<div class="flex justify-start items-end gap-2"><div class="w-7 h-7 rounded-full bg-orange-100 flex items-center justify-center text-sm shrink-0">🌞</div><div class="bg-white border border-slate-200 text-slate-500 text-xs font-semibold px-4 py-2.5 rounded-2xl rounded-bl-sm shadow-sm animate-pulse">JoyTrip is typing...</div></div>`
         : '';
 
       el.chatMessages.innerHTML = html + typingHtml;
@@ -1504,32 +2075,13 @@ Return strictly this JSON structure with exactly ${state.nights} day cards (day 
 
       try {
         let result = null;
-
         if (ANTHROPIC_API_KEY) {
           const systemPrompt =
-            'You are "JoyTrip, your travel agent", a warm, helpful, upbeat travel consultant for TripCraft. ' +
-            'You ask clarifying questions about the traveler\'s needs, answer destination/visa/budget questions, ' +
-            'and edit their current itinerary when requested (e.g., making a day relaxed, adding water sports, reducing cost). ' +
-            'ALWAYS return ONLY valid raw JSON with NO markdown fences:\n' +
-            '{\n' +
-            '  "reply": "Your friendly message here (2-4 sentences)",\n' +
-            '  "updatedItinerary": null OR full updated itinerary JSON object\n' +
-            '}\n' +
-            'Only include "updatedItinerary" (with title, totalPerPersonInr, days[], tips{}) when you actually change or create the itinerary; otherwise set it to null. ' +
-            'Keep itinerary strings concise so the entire JSON fits within 1000 tokens.';
-
-          const contextHeader = `CURRENT TRIP SETTINGS:
-Destination: ${state.destination} | Group: ${state.group} | Nights: ${state.nights} | Budget/person: ₹${state.budgetInr} | Interests: ${state.interests.join(', ')}
-CURRENT ITINERARY JSON:
-${state.itinerary ? JSON.stringify(state.itinerary) : 'Not generated yet.'}`;
-
-          const recentTurns = state.chatHistory.slice(-8).map((m) => ({
-            role: m.role === 'assistant' ? 'assistant' : 'user',
-            content: m.text
-          }));
-
+            'You are "JoyTrip, your travel agent", a warm travel consultant for TripCraft. Return ONLY valid JSON: {"reply":"...","updatedItinerary":null or full itinerary JSON}.';
+          const contextHeader = `Trip: ${state.destination}, ${state.group}, ${state.nights}N, ₹${state.budgetInr}. Current itinerary: ${state.itinerary ? JSON.stringify(state.itinerary) : 'none'}`;
+          const recent = state.chatHistory.slice(-8).map((m) => ({ role: m.role === 'assistant' ? 'assistant' : 'user', content: m.text }));
           const apiMessages = [];
-          for (const msg of recentTurns) {
+          for (const msg of recent) {
             if (apiMessages.length === 0 && msg.role !== 'user') continue;
             if (apiMessages.length > 0 && apiMessages[apiMessages.length - 1].role === msg.role) {
               apiMessages[apiMessages.length - 1].content += '\n' + msg.content;
@@ -1540,11 +2092,10 @@ ${state.itinerary ? JSON.stringify(state.itinerary) : 'Not generated yet.'}`;
           if (apiMessages.length > 0 && apiMessages[apiMessages.length - 1].role === 'user') {
             apiMessages[apiMessages.length - 1].content = `${contextHeader}\n\nTraveler asks: ${apiMessages[apiMessages.length - 1].content}`;
           }
-
           const raw = await callAnthropic({ system: systemPrompt, messages: apiMessages });
           result = safeParseJson(raw) || { reply: raw.trim(), updatedItinerary: null };
         } else {
-          await new Promise((r) => setTimeout(r, 450));
+          await new Promise((r) => setTimeout(r, 400));
           result = buildSmartJoyTripReply(userText);
         }
 
@@ -1554,45 +2105,34 @@ ${state.itinerary ? JSON.stringify(state.itinerary) : 'Not generated yet.'}`;
           renderItinerary(state.itinerary, true);
         }
       } catch (err) {
-        state.chatHistory.push({
-          role: 'assistant',
-          text: `Oops! Something hiccupped (${err.message}). Let's try that again!`
-        });
+        state.chatHistory.push({ role: 'assistant', text: `Oops! Something hiccupped (${err.message}). Let's try again!` });
       } finally {
         state.isChatting = false;
         renderChatMessages();
       }
     }
 
-    // =========================================================================
-    // 8. WHATSAPP SUMMARY & CONSULTANT FORM
-    // =========================================================================
     async function copyWhatsAppSummary() {
       if (!state.itinerary) return;
-
       const plan = state.itinerary;
       const total = plan.totalPerPersonInr || plan.days.reduce((s, d) => s + (Number(d.costInr) || 0), 0);
-
       const lines = [
         `✈️ *TripCraft Holiday Plan: ${plan.title || state.destination}*`,
         `📍 Destination: ${state.destination} | 👥 ${state.group} | 🌙 ${state.nights} Nights`,
         `💰 Estimated Total: ${formatInr(total)} per person`,
+        state.selectedHotel ? `🏨 Preferred Hotel: ${state.selectedHotel.name}` : '',
         '',
         '*Day-by-Day Plan:*',
-        ...plan.days.map(
-          (d) =>
-            `*Day ${d.day}: ${d.title}* (${formatInr(d.costInr)})\n• ${(d.activities || []).join('\n• ')}\n🍽️ Meals: ${d.meals}`
-        ),
+        ...plan.days.map((d) => `*Day ${d.day}: ${d.title}* (${formatInr(d.costInr)})\n• ${(d.activities || []).join('\n• ')}\n🍽️ Meals: ${d.meals}`),
         '',
         `🌤️ *Best Time:* ${plan.tips?.bestTime || ''}`,
         `🎒 *Packing:* ${plan.tips?.packing || ''}`,
         `🛂 *Visa:* ${plan.tips?.visa || ''}`,
         '',
         '_Estimates are indicative. Final prices are confirmed by a travel consultant._'
-      ];
+      ].filter(Boolean);
 
       const summary = lines.join('\n');
-
       try {
         await navigator.clipboard.writeText(summary);
       } catch (_) {
@@ -1603,15 +2143,12 @@ ${state.itinerary ? JSON.stringify(state.itinerary) : 'Not generated yet.'}`;
         document.execCommand('copy');
         document.body.removeChild(ta);
       }
-
       el.copyWhatsappLabel.textContent = 'Copied to Clipboard! ✅';
-      setTimeout(() => {
-        el.copyWhatsappLabel.textContent = 'Copy WhatsApp summary';
-      }, 2500);
+      setTimeout(() => { el.copyWhatsappLabel.textContent = 'Copy WhatsApp summary'; }, 2500);
     }
 
     // =========================================================================
-    // 9. EVENT LISTENERS & INITIALIZATION
+    // 9. INITIALIZATION
     // =========================================================================
     function init() {
       renderGroupButtons();
@@ -1620,21 +2157,56 @@ ${state.itinerary ? JSON.stringify(state.itinerary) : 'Not generated yet.'}`;
       renderInterests();
       renderChatMessages();
       updateLiveSummary();
+      renderExplorerPanel();
+      renderCurrencyHelper();
+      renderBudgetSplit();
+      renderPackingChecklist();
+      initGlobalMap();
 
       el.budgetInput.addEventListener('input', (e) => {
         state.budgetInr = Number(e.target.value) || 0;
         updateLiveSummary();
+        renderBudgetSplit();
       });
       document.querySelectorAll('.budget-preset').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.budgetInr = Number(btn.dataset.budget);
           el.budgetInput.value = state.budgetInr;
           updateLiveSummary();
+          renderBudgetSplit();
+        });
+      });
+
+      el.fxInrInput.addEventListener('input', renderCurrencyHelper);
+
+      el.mapGlobalBtn.addEventListener('click', () => {
+        state.isGlobalMapView = true;
+        renderMapMarkers(true);
+      });
+      el.mapZoomBtn.addEventListener('click', () => {
+        state.isGlobalMapView = false;
+        renderMapMarkers(true);
+      });
+
+      document.querySelectorAll('.map-layer-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.isGlobalMapView = false;
+          state.activeMapLayer = btn.dataset.layer;
+          updateLayerButtons();
+          renderMapMarkers(true);
+        });
+      });
+
+      document.querySelectorAll('.explorer-tab').forEach((tab) => {
+        tab.addEventListener('click', () => {
+          state.activeExplorerTab = tab.dataset.tab;
+          renderExplorerPanel();
         });
       });
 
       el.planBtn.addEventListener('click', generateItinerary);
       el.retryBtn.addEventListener('click', generateItinerary);
+      el.printBtn.addEventListener('click', () => window.print());
       el.copyWhatsappBtn.addEventListener('click', copyWhatsAppSummary);
 
       el.consultantForm.addEventListener('submit', (e) => {
@@ -1642,7 +2214,6 @@ ${state.itinerary ? JSON.stringify(state.itinerary) : 'Not generated yet.'}`;
         const name = el.leadName.value.trim();
         const phone = el.leadPhone.value.trim();
         if (!name || !phone) return;
-
         el.consultantThanksText.textContent = `Thank you, ${name}! A TripCraft travel consultant will reach out to you on ${phone} shortly to finalize your ${state.destination} holiday.`;
         el.consultantThanks.classList.remove('hidden');
         el.consultantForm.reset();
@@ -1658,9 +2229,7 @@ ${state.itinerary ? JSON.stringify(state.itinerary) : 'Not generated yet.'}`;
       });
 
       document.querySelectorAll('.quick-chip').forEach((chip) => {
-        chip.addEventListener('click', () => {
-          sendChatMessage(chip.textContent.trim());
-        });
+        chip.addEventListener('click', () => sendChatMessage(chip.textContent.trim()));
       });
     }
 
