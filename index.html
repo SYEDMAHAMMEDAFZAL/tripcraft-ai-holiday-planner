@@ -246,8 +246,8 @@
               <label class="text-xs font-extrabold uppercase tracking-wider text-purple-600">
                 3. Package Tier (Fixed / Person) 💰
               </label>
-              <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">
-                🔒 Fixed Price
+              <span id="tier-crew-badge" class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">
+                🔒 Couple · 2 Guests
               </span>
             </div>
             <div id="budget-tier-cards" class="space-y-1.5">
@@ -1123,7 +1123,7 @@
         ]
       },
       {
-        name: 'Switzerland', emoji: '🇨🇭', season: 'May – Sep', region: 'International',
+        name: 'Switzerland', emoji: '🏔️', season: 'May – Sep', region: 'International',
         vibe: 'Alpine Peaks, Scenic Trains & Lakes',
         image: 'https://images.unsplash.com/photo-1689169270136-09fdd0fd98a7?auto=format&fit=crop&w=900&q=80',
         center: [46.68, 8.05], zoom: 8,
@@ -1145,7 +1145,7 @@
         ]
       },
       {
-        name: 'Paris', emoji: '🇫🇷', season: 'Apr – Jun', region: 'International',
+        name: 'Paris', emoji: '🗼', season: 'Apr – Jun', region: 'International',
         vibe: 'Eiffel Sparkles, Cafés & Art',
         image: 'https://images.unsplash.com/photo-1436637706755-81d219b36e29?auto=format&fit=crop&w=900&q=80',
         center: [48.8566, 2.3522], zoom: 11,
@@ -1167,7 +1167,7 @@
         ]
       },
       {
-        name: 'Japan', emoji: '🇯🇵', season: 'Mar – May', region: 'International',
+        name: 'Japan', emoji: '🗾', season: 'Mar – May', region: 'International',
         vibe: 'Cherry Blossoms, Neon & Shrines',
         image: 'https://images.unsplash.com/photo-1609839374950-34ddba899bfe?auto=format&fit=crop&w=900&q=80',
         center: [35.40, 137.80], zoom: 6,
@@ -1189,7 +1189,7 @@
         ]
       },
       {
-        name: 'Santorini', emoji: '🇬🇷', season: 'May – Oct', region: 'International',
+        name: 'Santorini', emoji: '🏛️', season: 'May – Oct', region: 'International',
         vibe: 'Blue Domes & Aegean Sunsets',
         image: 'https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=900&q=80',
         center: [36.41, 25.43], zoom: 11,
@@ -1211,7 +1211,7 @@
         ]
       },
       {
-        name: 'Vietnam', emoji: '🇻🇳', season: 'Feb – Apr', region: 'International',
+        name: 'Vietnam', emoji: '🏮', season: 'Feb – Apr', region: 'International',
         vibe: 'Limestone Bays & Lantern Towns',
         image: 'https://images.unsplash.com/photo-1669819894338-53ab7afc6958?auto=format&fit=crop&w=900&q=80',
         center: [16.5, 106.8], zoom: 5,
@@ -1233,7 +1233,7 @@
         ]
       },
       {
-        name: 'Mauritius', emoji: '🇲🇺', season: 'May – Dec', region: 'International',
+        name: 'Mauritius', emoji: '🌊', season: 'May – Dec', region: 'International',
         vibe: 'Lagoon Resorts & Volcanic Peaks',
         image: 'https://images.unsplash.com/photo-1513415431848-a433b3de449f?auto=format&fit=crop&w=900&q=80',
         center: [-20.25, 57.55], zoom: 10,
@@ -2173,14 +2173,16 @@
     function getFixedTierPackages() {
       const dest = getDestObj();
       const isDomestic = dest.currency.code === 'INR';
-      const roomShareMap = {
-        Solo: 1.0,
-        Couple: 0.55,
-        Family: 0.48,
-        Friends: 0.50,
-        Seniors: 0.58
+      const crewProfiles = {
+        Solo:    { share: 1.00, paceMult: 1.22, badge: '🔒 Solo · Single Room',    defaultGuests: 1 },
+        Couple:  { share: 0.55, paceMult: 1.00, badge: '🔒 Couple · 2 Guests',     defaultGuests: 2 },
+        Family:  { share: 0.38, paceMult: 0.84, badge: '🔒 Family · Kids Deal',    defaultGuests: 4 },
+        Friends: { share: 0.42, paceMult: 0.88, badge: '🔒 Friends · Group Split', defaultGuests: 4 },
+        Seniors: { share: 0.65, paceMult: 1.14, badge: '🔒 Seniors · VIP Care',    defaultGuests: 2 }
       };
-      const share = roomShareMap[state.group] || 0.55;
+      const profile = crewProfiles[state.group] || crewProfiles.Couple;
+      const badgeEl = document.getElementById('tier-crew-badge');
+      if (badgeEl) badgeEl.textContent = profile.badge;
       const round500 = (n) => Math.max(5000, Math.round(n / 500) * 500);
 
       const specs = [
@@ -2214,9 +2216,9 @@
       ];
 
       return specs.map((s) => {
-        const stayShare = (s.hotel?.priceInr || 5000) * state.nights * share;
+        const stayShare = (s.hotel?.priceInr || 5000) * state.nights * profile.share;
         const flight = dest.airport.roundTripInr;
-        const activities = s.daily * state.nights;
+        const activities = s.daily * state.nights * profile.paceMult;
         return {
           ...s,
           priceInr: round500(flight + stayShare + activities)
@@ -2314,6 +2316,8 @@
       el.groupButtons.querySelectorAll('button').forEach((btn) => {
         btn.addEventListener('click', () => {
           state.group = btn.dataset.group;
+          const guestsMap = { Solo: 1, Couple: 2, Family: 4, Friends: 4, Seniors: 2 };
+          if (el.bookTravelers) el.bookTravelers.value = guestsMap[state.group] || 2;
           renderGroupButtons();
           renderBudgetTiers();
           updateLiveSummary();
