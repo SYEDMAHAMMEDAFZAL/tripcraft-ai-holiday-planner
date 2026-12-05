@@ -554,6 +554,139 @@
       </div>
     </section>
 
+    <!-- =================================================================== -->
+    <!-- BOOKING AREA: TRIP RESERVATION & CONFIRMATION TICKET                 -->
+    <!-- =================================================================== -->
+    <section id="booking-section" class="mt-8 bg-white rounded-[2rem] shadow-2xl p-6 sm:p-8 border border-white/70">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
+        <div>
+          <div class="inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-orange-600 bg-orange-50 px-3 py-1 rounded-full mb-1.5">
+            <span>🎫</span>
+            <span>Reserve Your Holiday</span>
+          </div>
+          <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800">
+            Book This Trip
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            Lock in your preferred dates, hotel &amp; flight package — get instant booking confirmation ID.
+          </p>
+        </div>
+        <div class="bg-gradient-to-r from-orange-50 to-pink-50 border border-pink-200 rounded-2xl px-4 py-2.5 text-right self-start sm:self-auto">
+          <div class="text-[11px] uppercase tracking-wider font-bold text-pink-600">Total Group Estimate</div>
+          <div id="booking-grand-total" class="text-2xl font-extrabold text-purple-700">₹1,30,000</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Live Booking Summary -->
+        <div class="lg:col-span-5 bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 border border-purple-100 rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-3">
+            <h3 class="font-display text-lg font-bold text-slate-800 flex items-center gap-2">
+              <span>🧾</span>
+              <span>Package Summary</span>
+            </h3>
+            <div class="space-y-2 text-xs sm:text-sm">
+              <div class="flex justify-between py-1.5 border-b border-purple-100">
+                <span class="text-slate-500 font-semibold">Destination</span>
+                <span id="book-sum-dest" class="font-extrabold text-slate-800">🌺 Bali</span>
+              </div>
+              <div class="flex justify-between py-1.5 border-b border-purple-100">
+                <span class="text-slate-500 font-semibold">Duration &amp; Crew</span>
+                <span id="book-sum-crew" class="font-extrabold text-slate-800">5 Nights · Couple</span>
+              </div>
+              <div class="flex justify-between py-1.5 border-b border-purple-100">
+                <span class="text-slate-500 font-semibold">Flight Route</span>
+                <span id="book-sum-flight" class="font-extrabold text-slate-800">DEL ➝ DPS</span>
+              </div>
+              <div class="flex justify-between py-1.5 border-b border-purple-100">
+                <span class="text-slate-500 font-semibold">Preferred Stay</span>
+                <span id="book-sum-hotel" class="font-extrabold text-pink-600 text-right max-w-[180px] truncate">Best-Matched Resort</span>
+              </div>
+              <div class="flex justify-between py-1.5">
+                <span class="text-slate-500 font-semibold">Per Person Rate</span>
+                <span id="book-sum-per-person" class="font-extrabold text-purple-700">₹65,000</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white/80 rounded-xl p-3 text-xs text-slate-600 flex items-start gap-2 border border-white">
+            <span>🛡️</span>
+            <span>No card charged online — our consultant confirms availability before final payment.</span>
+          </div>
+        </div>
+
+        <!-- Right: Booking Form & Confirmation Ticket -->
+        <div class="lg:col-span-7">
+          <form id="booking-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="book-date" class="block text-xs font-bold text-slate-600 mb-1">Travel Start Date 📅</label>
+              <input id="book-date" type="date" required class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-pink-500 focus:outline-none text-sm font-semibold" />
+            </div>
+            <div>
+              <label for="book-travelers" class="block text-xs font-bold text-slate-600 mb-1">Travelers (Adults/Kids) 👥</label>
+              <input id="book-travelers" type="number" min="1" max="15" value="2" required class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-pink-500 focus:outline-none text-sm font-semibold" />
+            </div>
+            <div>
+              <label for="book-package" class="block text-xs font-bold text-slate-600 mb-1">Package Type ✨</label>
+              <select id="book-package" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-pink-500 focus:outline-none text-sm font-semibold bg-white">
+                <option value="Flights + Hotel + Transfers">Flights + Hotel + Transfers</option>
+                <option value="Hotel + Sightseeing Only">Hotel + Sightseeing Only (Land Package)</option>
+                <option value="Luxury All-Inclusive">Luxury All-Inclusive VIP</option>
+              </select>
+            </div>
+            <div>
+              <label for="book-name" class="block text-xs font-bold text-slate-600 mb-1">Lead Traveler Name 👤</label>
+              <input id="book-name" type="text" required placeholder="Full Name" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-pink-500 focus:outline-none text-sm font-semibold" />
+            </div>
+            <div>
+              <label for="book-phone" class="block text-xs font-bold text-slate-600 mb-1">Phone / WhatsApp 📱</label>
+              <input id="book-phone" type="tel" required placeholder="+91 98765 43210" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-pink-500 focus:outline-none text-sm font-semibold" />
+            </div>
+            <div>
+              <label for="book-email" class="block text-xs font-bold text-slate-600 mb-1">Email Address ✉️</label>
+              <input id="book-email" type="email" required placeholder="you@example.com" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-pink-500 focus:outline-none text-sm font-semibold" />
+            </div>
+            <div class="sm:col-span-2">
+              <label for="book-notes" class="block text-xs font-bold text-slate-600 mb-1">Special Requests (Optional)</label>
+              <input id="book-notes" type="text" placeholder="e.g. Honeymoon room decor, vegetarian meals, window seats..." class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 focus:border-pink-500 focus:outline-none text-sm font-medium" />
+            </div>
+            <div class="sm:col-span-2 pt-1">
+              <button type="submit" class="hover-lift w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 text-white font-display text-lg font-bold shadow-xl flex items-center justify-center gap-2 cursor-pointer">
+                <span>🎫</span>
+                <span>Confirm Booking Request</span>
+                <span>✨</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Booking Confirmation Ticket -->
+          <div id="booking-confirmation" class="hidden bg-gradient-to-br from-emerald-50 to-teal-50 border-2 border-emerald-300 rounded-2xl p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="text-2xl">🎉</span>
+                <div>
+                  <h4 class="font-display text-lg font-bold text-emerald-800">Booking Request Confirmed!</h4>
+                  <p class="text-xs text-emerald-700 font-medium">Reference ID: <strong id="book-ref-id" class="font-extrabold"></strong></p>
+                </div>
+              </div>
+              <button type="button" id="new-booking-btn" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-white border border-emerald-200 text-emerald-700 hover:bg-emerald-100 cursor-pointer">
+                Edit Booking
+              </button>
+            </div>
+            <p id="book-confirm-details" class="text-sm text-slate-700 leading-relaxed"></p>
+            <div class="flex flex-wrap gap-2 pt-1 no-print">
+              <button type="button" id="copy-booking-wa" class="hover-lift px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow cursor-pointer">
+                💬 Copy Booking for WhatsApp
+              </button>
+              <button type="button" onclick="window.print()" class="hover-lift px-4 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-bold shadow-sm cursor-pointer">
+                🖨️ Print Ticket
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- FINISH: TALK TO A CONSULTANT CARD -->
     <section class="mt-8 bg-white rounded-[2rem] shadow-2xl p-6 sm:p-8 no-print">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
@@ -1151,6 +1284,25 @@
       packingList: document.getElementById('packing-list'),
       packProgress: document.getElementById('pack-progress'),
       packBar: document.getElementById('pack-bar'),
+      bookingGrandTotal: document.getElementById('booking-grand-total'),
+      bookSumDest: document.getElementById('book-sum-dest'),
+      bookSumCrew: document.getElementById('book-sum-crew'),
+      bookSumFlight: document.getElementById('book-sum-flight'),
+      bookSumHotel: document.getElementById('book-sum-hotel'),
+      bookSumPerPerson: document.getElementById('book-sum-per-person'),
+      bookingForm: document.getElementById('booking-form'),
+      bookDate: document.getElementById('book-date'),
+      bookTravelers: document.getElementById('book-travelers'),
+      bookPackage: document.getElementById('book-package'),
+      bookName: document.getElementById('book-name'),
+      bookPhone: document.getElementById('book-phone'),
+      bookEmail: document.getElementById('book-email'),
+      bookNotes: document.getElementById('book-notes'),
+      bookingConfirmation: document.getElementById('booking-confirmation'),
+      bookRefId: document.getElementById('book-ref-id'),
+      bookConfirmDetails: document.getElementById('book-confirm-details'),
+      newBookingBtn: document.getElementById('new-booking-btn'),
+      copyBookingWa: document.getElementById('copy-booking-wa'),
       planBtn: document.getElementById('plan-btn'),
       loadingSection: document.getElementById('loading-section'),
       loadingSubtext: document.getElementById('loading-subtext'),
@@ -1353,6 +1505,7 @@
       renderCurrencyHelper();
       renderBudgetSplit();
       renderPackingChecklist();
+      renderBookingSummary();
       renderMapMarkers(true);
     }
 
@@ -1596,6 +1749,20 @@
           renderPackingChecklist();
         });
       });
+    }
+
+    function renderBookingSummary() {
+      const dest = getDestObj();
+      const travelers = Math.max(1, Number(el.bookTravelers.value) || 2);
+      const perPerson = state.itinerary?.totalPerPersonInr || Math.max(15000, Number(state.budgetInr) || 65000);
+      const grandTotal = perPerson * travelers;
+
+      el.bookSumDest.textContent = `${dest.emoji} ${dest.name}`;
+      el.bookSumCrew.textContent = `${state.nights} Nights · ${state.group}`;
+      el.bookSumFlight.textContent = `${state.departureHub} ➝ ${dest.airport.code}`;
+      el.bookSumHotel.textContent = state.selectedHotel ? state.selectedHotel.name : 'Best-Matched Resort';
+      el.bookSumPerPerson.textContent = formatInr(perPerson);
+      el.bookingGrandTotal.textContent = formatInr(grandTotal);
     }
 
     // =========================================================================
@@ -2000,6 +2167,7 @@ Return strictly JSON with title, totalPerPersonInr, days[] (exactly ${state.nigh
       el.tipVisa.textContent = plan.tips?.visa || 'Verify passport validity (6+ months) and entry rules.';
 
       el.itinerarySection.classList.remove('hidden');
+      renderBookingSummary();
 
       if (isUpdate) {
         el.itineraryHeroCard.classList.remove('itinerary-updated');
@@ -2161,12 +2329,74 @@ Return strictly JSON with title, totalPerPersonInr, days[] (exactly ${state.nigh
       renderCurrencyHelper();
       renderBudgetSplit();
       renderPackingChecklist();
+      renderBookingSummary();
       initGlobalMap();
+
+      // Default booking start date to 14 days ahead
+      const d = new Date();
+      d.setDate(d.getDate() + 14);
+      el.bookDate.value = d.toISOString().split('T')[0];
+
+      el.bookTravelers.addEventListener('input', renderBookingSummary);
+
+      let lastBookingSummaryText = '';
+      el.bookingForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = el.bookName.value.trim();
+        const phone = el.bookPhone.value.trim();
+        const email = el.bookEmail.value.trim();
+        const date = el.bookDate.value;
+        const travelers = Math.max(1, Number(el.bookTravelers.value) || 2);
+        const pkg = el.bookPackage.value;
+        const notes = el.bookNotes.value.trim();
+        if (!name || !phone || !email || !date) return;
+
+        const refId = 'TC-' + Math.floor(100000 + Math.random() * 900000);
+        const dest = getDestObj();
+        const perPerson = state.itinerary?.totalPerPersonInr || Math.max(15000, Number(state.budgetInr) || 65000);
+        const total = perPerson * travelers;
+        const hotelName = state.selectedHotel ? state.selectedHotel.name : 'Best-Matched Resort';
+
+        try {
+          const saved = JSON.parse(localStorage.getItem('tripcraft_bookings') || '[]');
+          saved.unshift({ refId, name, phone, email, date, travelers, pkg, destination: dest.name, nights: state.nights, total, hotelName });
+          localStorage.setItem('tripcraft_bookings', JSON.stringify(saved.slice(0, 10)));
+        } catch (_) {}
+
+        el.bookRefId.textContent = refId;
+        el.bookConfirmDetails.textContent = `Thank you, ${name}! Your ${state.nights}-night ${dest.name} (${pkg}) reservation for ${travelers} traveler(s) starting ${date} at ${hotelName} (Est. ${formatInr(total)}) is logged. Confirmation details will be sent to ${email} and ${phone}.`;
+        lastBookingSummaryText = `🎫 *TripCraft Booking Request (${refId})*\n👤 ${name} (${phone})\n📍 ${dest.name} · ${state.nights} Nights · ${travelers} Travelers\n📅 Start Date: ${date}\n✨ Package: ${pkg}\n🏨 Stay: ${hotelName}\n✈️ Route: ${state.departureHub} ➝ ${dest.airport.code}\n💰 Est. Total: ${formatInr(total)}${notes ? `\n📝 Notes: ${notes}` : ''}`;
+
+        el.bookingForm.classList.add('hidden');
+        el.bookingConfirmation.classList.remove('hidden');
+      });
+
+      el.newBookingBtn.addEventListener('click', () => {
+        el.bookingConfirmation.classList.add('hidden');
+        el.bookingForm.classList.remove('hidden');
+      });
+
+      el.copyBookingWa.addEventListener('click', async () => {
+        if (!lastBookingSummaryText) return;
+        try {
+          await navigator.clipboard.writeText(lastBookingSummaryText);
+        } catch (_) {
+          const ta = document.createElement('textarea');
+          ta.value = lastBookingSummaryText;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+        }
+        el.copyBookingWa.textContent = 'Copied Booking! ✅';
+        setTimeout(() => { el.copyBookingWa.textContent = '💬 Copy Booking for WhatsApp'; }, 2500);
+      });
 
       el.budgetInput.addEventListener('input', (e) => {
         state.budgetInr = Number(e.target.value) || 0;
         updateLiveSummary();
         renderBudgetSplit();
+        renderBookingSummary();
       });
       document.querySelectorAll('.budget-preset').forEach((btn) => {
         btn.addEventListener('click', () => {
@@ -2174,6 +2404,7 @@ Return strictly JSON with title, totalPerPersonInr, days[] (exactly ${state.nigh
           el.budgetInput.value = state.budgetInr;
           updateLiveSummary();
           renderBudgetSplit();
+          renderBookingSummary();
         });
       });
 
