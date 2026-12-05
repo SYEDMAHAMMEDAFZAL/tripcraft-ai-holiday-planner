@@ -690,6 +690,10 @@
               <button type="button" id="copy-booking-wa" class="hover-lift px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow cursor-pointer">
                 💬 Copy Booking for WhatsApp
               </button>
+              <a id="open-booking-crm" href="https://syedmahammedafzal.github.io/tripcraft-crm/" target="_blank" rel="noopener" class="hover-lift px-4 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold shadow inline-flex items-center gap-1">
+                <span>💼</span>
+                <span>Open in TripCraft CRM ↗</span>
+              </a>
               <button type="button" onclick="window.print()" class="hover-lift px-4 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 text-xs font-bold shadow-sm cursor-pointer">
                 🖨️ Print Ticket
               </button>
@@ -757,7 +761,16 @@
             rel="noopener"
             class="font-bold text-purple-700 underline decoration-purple-300 hover:text-pink-600"
           >
-            Open “TripCraft Bookings &amp; Leads” Sheet ↗
+            Open Google Sheet ↗
+          </a>
+          <a
+            id="open-crm-link"
+            href="https://syedmahammedafzal.github.io/tripcraft-crm/"
+            target="_blank"
+            rel="noopener"
+            class="px-2.5 py-1 rounded-full bg-purple-600 text-white font-extrabold hover:bg-purple-700 transition"
+          >
+            💼 Open TripCraft CRM ↗
           </a>
           <span id="sheets-status-badge" class="text-slate-500 font-medium"></span>
         </div>
@@ -3026,7 +3039,7 @@ Return strictly JSON with title, totalPerPersonInr, days[] (exactly ${state.nigh
         el.bookConfirmDetails.textContent = `Thank you, ${name}! Your ${state.nights}-night ${dest.name} (${pkg}) reservation for ${travelers} traveler(s) starting ${date} at ${hotelName} is logged. Final charge option: ${chargeAtLastLabel}. Confirmation sent to ${email} and ${phone}.`;
         lastBookingSummaryText = `🎫 *TripCraft Booking Request (${refId})*\n👤 ${name} (${phone})\n📍 ${dest.name} · ${state.nights} Nights · ${travelers} Travelers\n📅 Start Date: ${date}\n✨ Package: ${pkg}\n🏨 Stay: ${hotelName}\n✈️ Route: ${state.departureHub} ➝ ${dest.airport.code}\n💳 Final Charge Option: ${chargeAtLastLabel}\n💰 Est. Total: ${formatInr(total)}${notes ? `\n📝 Notes: ${notes}` : ''}`;
 
-        syncToGoogleSheets({
+        const bookingPayload = {
           type: 'Booking',
           refId,
           name,
@@ -3037,12 +3050,21 @@ Return strictly JSON with title, totalPerPersonInr, days[] (exactly ${state.nigh
           nights: state.nights,
           travelers,
           startDate: date,
-          packageType: `${pkg} | ${chargeAtLastLabel}`,
+          tier: state.budgetTier === 'custom' ? 'Pure Customizing' : state.budgetTier === 'ultra' ? 'Ultra Comfortable' : state.budgetTier === 'value' ? 'Value' : 'Comfortable',
+          packageType: pkg,
+          chargeMode: chargeAtLastLabel,
           hotel: hotelName,
           flightRoute: `${state.departureHub} -> ${dest.airport.code}`,
           totalInr: total,
           notes
-        });
+        };
+
+        const openCrmBtn = document.getElementById('open-booking-crm');
+        if (openCrmBtn) {
+          openCrmBtn.href = 'https://syedmahammedafzal.github.io/tripcraft-crm/?import=' + encodeURIComponent(JSON.stringify(bookingPayload));
+        }
+
+        syncToGoogleSheets(bookingPayload);
 
         el.bookingForm.classList.add('hidden');
         el.bookingConfirmation.classList.remove('hidden');
