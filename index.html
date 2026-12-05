@@ -1932,13 +1932,6 @@
       const dest = getDestObj();
       el.explorerDestName.textContent = dest.name;
 
-      document.querySelectorAll('.dest-filter-btn').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          state.destFilter = btn.dataset.destFilter;
-          renderDestinationGrid();
-        });
-      });
-
       document.querySelectorAll('.explorer-tab').forEach((tab) => {
         const active = tab.dataset.tab === state.activeExplorerTab;
         tab.className = active
