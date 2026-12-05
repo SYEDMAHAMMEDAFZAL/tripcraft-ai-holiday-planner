@@ -207,10 +207,17 @@
 
         <!-- 1. Destination Selector Strip -->
         <div>
-          <label class="block text-xs font-extrabold uppercase tracking-wider text-pink-600 mb-2.5">
-            1. Choose Destination 🌍
-          </label>
-          <div id="destination-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+            <label class="text-xs font-extrabold uppercase tracking-wider text-pink-600">
+              1. Choose Destination 🌍
+            </label>
+            <div class="flex items-center gap-1.5">
+              <button type="button" data-dest-filter="All" class="dest-filter-btn px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-pink-600 text-white cursor-pointer">All (17)</button>
+              <button type="button" data-dest-filter="India" class="dest-filter-btn px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-100 text-slate-600 hover:bg-pink-50 cursor-pointer">🇮🇳 India</button>
+              <button type="button" data-dest-filter="International" class="dest-filter-btn px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-100 text-slate-600 hover:bg-pink-50 cursor-pointer">✈️ Global</button>
+            </div>
+          </div>
+          <div id="destination-grid" class="chat-scroll grid grid-cols-2 sm:grid-cols-4 gap-2 max-h-[205px] overflow-y-auto pr-1">
             <!-- Populated cleanly via JS -->
           </div>
         </div>
@@ -1132,6 +1139,226 @@
           { name: 'SpiceTree Munnar Retreat', tier: 'Boutique', area: 'Munnar Hills', rating: '4.8 ★', priceInr: 13000, coords: [10.0315, 77.1292] },
           { name: 'Kumarakom Lake Resort', tier: 'Luxury', area: 'Vembanad Lake', rating: '4.9 ★', priceInr: 25000, coords: [9.6175, 76.4301] }
         ]
+      },
+      {
+        name: 'Switzerland', emoji: '🇨🇭', season: 'May – Sep', region: 'International',
+        vibe: 'Alpine Peaks, Scenic Trains & Lakes',
+        image: 'https://images.unsplash.com/photo-1689169270136-09fdd0fd98a7?auto=format&fit=crop&w=900&q=80',
+        center: [46.68, 8.05], zoom: 8,
+        currency: { code: 'CHF', rateFromInr: 0.011, symbol: 'CHF ' },
+        airport: { code: 'ZRH', name: 'Zurich International Airport', coords: [47.4647, 8.5492], duration: '8h 40m Direct (from DEL)', roundTripInr: 58000, airlines: 'SWISS · Air India · Lufthansa' },
+        packing: ['Layered windproof jacket', 'Sturdy alpine walking shoes', 'Type J Swiss adapter', 'Sunglasses for snow glare', 'Schengen Visa & Swiss Pass'],
+        places: [
+          { name: 'Jungfraujoch Top of Europe', tag: 'Glacier', desc: 'Europe’s highest railway station amidst eternal alpine snow.', coords: [46.5475, 7.9851] },
+          { name: 'Lucerne Chapel Bridge & Mt. Titlis', tag: 'Scenic', desc: 'Medieval wooden bridge, lake steamers & rotating Rotair cable car.', coords: [47.0516, 8.3075] },
+          { name: 'Interlaken Paragliding Valley', tag: 'Adventure', desc: 'Turquoise twin lakes & tandem flights over the Bernese Alps.', coords: [46.6863, 7.8632] },
+          { name: 'Zermatt & Matterhorn Peak', tag: 'Alps', desc: 'Car-free mountain village with iconic pyramid peak views.', coords: [46.0207, 7.7491] },
+          { name: 'Rhine Falls & Zurich Old Town', tag: 'Waterfall', desc: 'Europe’s largest waterfall & cobbled lakeside promenades.', coords: [47.6779, 8.6156] },
+          { name: 'Geneva Lake & Jet d’Eau', tag: 'Lake', desc: 'Iconic water fountain, flower clock & lakeside gardens.', coords: [46.2074, 6.1559] }
+        ],
+        hotels: [
+          { name: 'Youth Hostel Interlaken', tier: 'Value', area: 'Interlaken Ost', rating: '4.5 ★', priceInr: 11000, coords: [46.6905, 7.8689] },
+          { name: 'Hotel des Balances Lucerne', tier: 'Boutique', area: 'Reuss Riverfront', rating: '4.8 ★', priceInr: 28000, coords: [47.0519, 8.3046] },
+          { name: 'Victoria-Jungfrau Grand Hotel', tier: 'Luxury', area: 'Interlaken', rating: '4.9 ★', priceInr: 62000, coords: [46.6869, 7.8576] }
+        ]
+      },
+      {
+        name: 'Paris', emoji: '🇫🇷', season: 'Apr – Jun', region: 'International',
+        vibe: 'Eiffel Sparkles, Cafés & Art',
+        image: 'https://images.unsplash.com/photo-1436637706755-81d219b36e29?auto=format&fit=crop&w=900&q=80',
+        center: [48.8566, 2.3522], zoom: 11,
+        currency: { code: 'EUR', rateFromInr: 0.011, symbol: '€' },
+        airport: { code: 'CDG', name: 'Paris Charles de Gaulle Airport', coords: [49.0097, 2.5479], duration: '9h 15m Direct', roundTripInr: 54000, airlines: 'Air France · Air India · Vistara' },
+        packing: ['Chic walking shoes', 'Light trench coat & scarf', 'Type E European plug', 'Crossbody anti-theft bag', 'Schengen Visa & copies'],
+        places: [
+          { name: 'Eiffel Tower & Champ de Mars', tag: 'Iconic', desc: 'Sparkling evening lights, summit views & Seine picnic.', coords: [48.8584, 2.2945] },
+          { name: 'Louvre Museum & Tuileries', tag: 'Art', desc: 'Glass pyramid entrance, Mona Lisa & royal sculpture halls.', coords: [48.8606, 2.3376] },
+          { name: 'Montmartre & Sacré-Cœur', tag: 'Charming', desc: 'Hilltop white basilica, street painters & cozy creperies.', coords: [48.8867, 2.3431] },
+          { name: 'Seine River Bateaux Cruise', tag: 'Romantic', desc: 'Floating past Notre-Dame, Musée d’Orsay & gilded bridges.', coords: [48.8602, 2.2932] },
+          { name: 'Disneyland Paris', tag: 'Theme Park', desc: 'Fairytale Sleeping Beauty Castle, parades & family rides.', coords: [48.8674, 2.7836] },
+          { name: 'Palace of Versailles Gardens', tag: 'Royal', desc: 'Hall of Mirrors & sprawling musical fountain gardens.', coords: [48.8049, 2.1204] }
+        ],
+        hotels: [
+          { name: 'Ibis Styles Paris Eiffel', tier: 'Value', area: '15th Arr.', rating: '4.3 ★', priceInr: 12500, coords: [48.8485, 2.2921] },
+          { name: 'Hôtel Le Six Saint-Germain', tier: 'Boutique', area: 'Left Bank', rating: '4.7 ★', priceInr: 25000, coords: [48.8439, 2.3278] },
+          { name: 'Shangri-La Paris', tier: 'Luxury', area: 'Trocadéro View', rating: '4.9 ★', priceInr: 78000, coords: [48.8638, 2.2935] }
+        ]
+      },
+      {
+        name: 'Japan', emoji: '🇯🇵', season: 'Mar – May', region: 'International',
+        vibe: 'Cherry Blossoms, Neon & Shrines',
+        image: 'https://images.unsplash.com/photo-1609839374950-34ddba899bfe?auto=format&fit=crop&w=900&q=80',
+        center: [35.40, 137.80], zoom: 6,
+        currency: { code: 'JPY', rateFromInr: 1.82, symbol: '¥' },
+        airport: { code: 'NRT', name: 'Tokyo Narita / Haneda Hub', coords: [35.7720, 140.3929], duration: '7h 45m Direct (from DEL)', roundTripInr: 48000, airlines: 'ANA · Japan Airlines · Air India' },
+        packing: ['Slip-on walking shoes', 'Portable power bank', 'Coin pouch for ¥ coins', 'Type A two-pin adapter', 'Japan e-Visa / Sticker Visa'],
+        places: [
+          { name: 'Shibuya Crossing & Sky Deck', tag: 'Tokyo', desc: 'World’s busiest scramble crossing & panoramic neon skyline.', coords: [35.6595, 139.7004] },
+          { name: 'Senso-ji Temple Asakusa', tag: 'Heritage', desc: 'Giant red lantern gate & bustling Nakamise snack street.', coords: [35.7148, 139.7967] },
+          { name: 'Mount Fuji & Lake Kawaguchiko', tag: 'Mountain', desc: 'Snow-capped volcano views & Chureito Pagoda sunrise.', coords: [35.5162, 138.7689] },
+          { name: 'Fushimi Inari Red Gates (Kyoto)', tag: 'Shrine', desc: 'Thousands of vermilion torii gates winding up forested hills.', coords: [34.9671, 135.7727] },
+          { name: 'Arashiyama Bamboo Grove', tag: 'Nature', desc: 'Soaring green bamboo pathways & Kyoto river bridges.', coords: [35.0168, 135.6713] },
+          { name: 'Osaka Dotonbori Food Street', tag: 'Food', desc: 'Glowing neon canal, takoyaki stalls & street ramen.', coords: [34.6687, 135.5013] }
+        ],
+        hotels: [
+          { name: 'Hotel Gracery Shinjuku', tier: 'Value', area: 'Tokyo Shinjuku', rating: '4.5 ★', priceInr: 10500, coords: [35.6952, 139.7021] },
+          { name: 'The Thousand Kyoto', tier: 'Boutique', area: 'Kyoto Station', rating: '4.8 ★', priceInr: 22000, coords: [34.9866, 135.7615] },
+          { name: 'Park Hyatt Tokyo / Aman', tier: 'Luxury', area: 'Shinjuku Sky', rating: '4.9 ★', priceInr: 55000, coords: [35.6856, 139.6909] }
+        ]
+      },
+      {
+        name: 'Santorini', emoji: '🇬🇷', season: 'May – Oct', region: 'International',
+        vibe: 'Blue Domes & Aegean Sunsets',
+        image: 'https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=900&q=80',
+        center: [36.41, 25.43], zoom: 11,
+        currency: { code: 'EUR', rateFromInr: 0.011, symbol: '€' },
+        airport: { code: 'JTR', name: 'Santorini Thira Airport (via ATH)', coords: [36.3992, 25.4793], duration: '10h 30m (1-stop)', roundTripInr: 56000, airlines: 'Aegean · Etihad · Emirates' },
+        packing: ['Flowy white & blue outfits', 'Grippy flat sandals', 'Sun hat & UV sunglasses', 'Type C/F adapter', 'Schengen Visa'],
+        places: [
+          { name: 'Oia Blue Domes & Sunset Castle', tag: 'Iconic', desc: 'Whitewashed cliffside lanes & world-famous golden sunsets.', coords: [36.4618, 25.3753] },
+          { name: 'Fira Caldera Rim Walk', tag: 'Scenic', desc: 'Dramatic cliffside cafes overlooking the deep blue volcanic sea.', coords: [36.4166, 25.4324] },
+          { name: 'Red Beach Akrotiri', tag: 'Beach', desc: 'Rust-red volcanic cliffs framing crystal Aegean waters.', coords: [36.3484, 25.3948] },
+          { name: 'Caldera Catamaran Cruise', tag: 'Sailing', desc: 'Swim in volcanic hot springs with onboard Greek BBQ.', coords: [36.3568, 25.4295] },
+          { name: 'Imerovigli Skaros Rock', tag: 'Viewpoint', desc: 'Peaceful cliffside balconies & hidden blue-domed chapels.', coords: [36.4337, 25.4228] },
+          { name: 'Kamari Black Sand Beach', tag: 'Relax', desc: 'Sunbeds, seaside tavernas & open-air summer cinema.', coords: [36.3775, 25.4836] }
+        ],
+        hotels: [
+          { name: 'Kamari Beach Hotel', tier: 'Value', area: 'Kamari Coast', rating: '4.4 ★', priceInr: 11000, coords: [36.3755, 25.4829] },
+          { name: 'Astra Suites Imerovigli', tier: 'Boutique', area: 'Caldera Cliff', rating: '4.9 ★', priceInr: 32000, coords: [36.4332, 25.4222] },
+          { name: 'Canaves Oia Suites', tier: 'Luxury', area: 'Oia Caldera', rating: '5.0 ★', priceInr: 68000, coords: [36.4622, 25.3792] }
+        ]
+      },
+      {
+        name: 'Vietnam', emoji: '🇻🇳', season: 'Feb – Apr', region: 'International',
+        vibe: 'Limestone Bays & Lantern Towns',
+        image: 'https://images.unsplash.com/photo-1669819894338-53ab7afc6958?auto=format&fit=crop&w=900&q=80',
+        center: [16.5, 106.8], zoom: 5,
+        currency: { code: 'VND', rateFromInr: 300, symbol: '₫' },
+        airport: { code: 'HAN', name: 'Hanoi Noi Bai Intl Airport', coords: [21.2187, 105.8042], duration: '4h 55m Direct', roundTripInr: 22500, airlines: 'VietJet · Vietnam Airlines · IndiGo' },
+        packing: ['Light cottons & walking shoes', 'Light rain jacket', 'Mosquito repellent', 'Type A/C adapter', 'Vietnam E-Visa print'],
+        places: [
+          { name: 'Ha Long Bay Cruise', tag: 'UNESCO', desc: 'Overnight junk boat sailing amidst 1,600 emerald limestone karsts.', coords: [20.9101, 107.1839] },
+          { name: 'Hanoi Old Quarter & Train Street', tag: 'Culture', desc: 'Egg coffee cafes, Hoan Kiem Lake & bustling night markets.', coords: [21.0338, 105.8500] },
+          { name: 'Hoi An Lantern Ancient Town', tag: 'Romantic', desc: 'Yellow heritage lanes, glowing silk lanterns & basket boats.', coords: [15.8801, 108.3380] },
+          { name: 'Ba Na Hills Golden Bridge', tag: 'Landmark', desc: 'Giant stone hands holding a skywalk bridge above misty hills.', coords: [15.9950, 107.9880] },
+          { name: 'Phu Quoc Sunset Islands', tag: 'Beach', desc: 'Cable car over turquoise sea & Starfish Beach.', coords: [10.2899, 103.9840] },
+          { name: 'Ho Chi Minh & Cu Chi Tunnels', tag: 'History', desc: 'Saigon skydecks, Ben Thanh market & Mekong river boats.', coords: [10.7769, 106.7009] }
+        ],
+        hotels: [
+          { name: 'La Siesta Classic Ma May', tier: 'Value', area: 'Hanoi Old Quarter', rating: '4.7 ★', priceInr: 4500, coords: [21.0348, 105.8529] },
+          { name: 'Anantara Hoi An Resort', tier: 'Boutique', area: 'Thu Bon River', rating: '4.8 ★', priceInr: 12500, coords: [15.8777, 108.3338] },
+          { name: 'JW Marriott Phu Quoc', tier: 'Luxury', area: 'Khem Beach', rating: '4.9 ★', priceInr: 34000, coords: [10.0384, 104.0315] }
+        ]
+      },
+      {
+        name: 'Mauritius', emoji: '🇲🇺', season: 'May – Dec', region: 'International',
+        vibe: 'Lagoon Resorts & Volcanic Peaks',
+        image: 'https://images.unsplash.com/photo-1513415431848-a433b3de449f?auto=format&fit=crop&w=900&q=80',
+        center: [-20.25, 57.55], zoom: 10,
+        currency: { code: 'MUR', rateFromInr: 0.55, symbol: '₨ ' },
+        airport: { code: 'MRU', name: 'Sir Seewoosagur Ramgoolam Intl', coords: [-20.4302, 57.6836], duration: '7h 30m Direct (from BOM)', roundTripInr: 38000, airlines: 'Air Mauritius · Vistara · Air India' },
+        packing: ['Swimwear & water shoes', 'High-SPF reef sunscreen', 'Light cardigan for evenings', 'Type G/C plug adapter', 'Hotel booking + return ticket'],
+        places: [
+          { name: 'Le Morne Underwater Waterfall', tag: 'Wonder', desc: 'Dramatic turquoise sand-drift illusion beside a UNESCO peak.', coords: [-20.4500, 57.3167] },
+          { name: 'Île aux Cerfs Catamaran Island', tag: 'Island', desc: 'White-sand lagoon island with parasailing & beach BBQs.', coords: [-20.2736, 57.8047] },
+          { name: 'Chamarel Seven Coloured Earths', tag: 'Nature', desc: 'Rainbow volcanic dunes & towering Chamarel Waterfall.', coords: [-20.4404, 57.3731] },
+          { name: 'Grand Baie & Pereybere Beach', tag: 'Lagoon', desc: 'Calm coral waters, sunset catamarans & seaside markets.', coords: [-20.0131, 57.5802] },
+          { name: 'Port Louis Caudan Waterfront', tag: 'Culture', desc: 'Umbrella street, spice bazaars & historic Aapravasi Ghat.', coords: [-20.1609, 57.4989] },
+          { name: 'Casela Nature & Safari Park', tag: 'Adventure', desc: 'Quad biking, canyon swings & wildlife encounters.', coords: [-20.2892, 57.4041] }
+        ],
+        hotels: [
+          { name: 'Veranda Grand Baie Hotel', tier: 'Value', area: 'Grand Baie', rating: '4.5 ★', priceInr: 11500, coords: [-20.0110, 57.5795] },
+          { name: 'LUX* Le Morne Resort', tier: 'Boutique', area: 'Le Morne Coast', rating: '4.9 ★', priceInr: 28000, coords: [-20.4535, 57.3132] },
+          { name: 'One&Only Le Saint Géran', tier: 'Luxury', area: 'Belle Mare', rating: '5.0 ★', priceInr: 58000, coords: [-20.1656, 57.7678] }
+        ]
+      },
+      {
+        name: 'Goa', emoji: '🏖️', season: 'Nov – Feb', region: 'India',
+        vibe: 'Golden Beaches, Shacks & Forts',
+        image: 'https://images.unsplash.com/photo-1695453463057-aa5d48d9e3d4?auto=format&fit=crop&w=900&q=80',
+        center: [15.38, 73.92], zoom: 10,
+        currency: { code: 'INR', rateFromInr: 1, symbol: '₹' },
+        airport: { code: 'GOI', name: 'Goa Dabolim / Mopa Airport', coords: [15.3808, 73.8314], duration: '1h 15m Direct (from BOM)', roundTripInr: 7500, airlines: 'IndiGo · Akasa · Air India' },
+        packing: ['Breezy beachwear & shorts', 'Sunglasses & wide sun hat', 'Flip-flops & waterproof pouch', 'Sunscreen SPF 50', 'Driving license for scooter rental'],
+        places: [
+          { name: 'Baga, Calangute & Anjuna', tag: 'North Goa', desc: 'Lively beach shacks, parasailing & Anjuna Wednesday flea market.', coords: [15.5553, 73.7517] },
+          { name: 'Fort Aguada & Sinquerim', tag: 'Fort', desc: '17th-century Portuguese sea fort with sweeping sunset views.', coords: [15.4920, 73.7736] },
+          { name: 'Fontainhas Latin Quarter', tag: 'Heritage', desc: 'Pastel Portuguese lanes, bakeries & Old Goa basilicas.', coords: [15.4981, 73.8304] },
+          { name: 'Palolem & Agonda Crescent Bay', tag: 'South Goa', desc: 'Peaceful palm-fringed bays ideal for kayaking & sunset.', coords: [15.0100, 74.0232] },
+          { name: 'Dudhsagar Waterfalls', tag: 'Nature', desc: 'Four-tiered milky waterfall deep inside Bhagwan Mahavir forest.', coords: [15.3144, 74.3143] },
+          { name: 'Chapora Fort & Vagator Cliffs', tag: 'Sunset', desc: 'Red laterite cliff views over Vagator palms and Arabian Sea.', coords: [15.6056, 73.7366] }
+        ],
+        hotels: [
+          { name: 'Zostel / BloomSuites Calangute', tier: 'Value', area: 'North Goa', rating: '4.4 ★', priceInr: 3800, coords: [15.5439, 73.7654] },
+          { name: 'Ahilya by the Sea', tier: 'Boutique', area: 'Nerul Bay', rating: '4.8 ★', priceInr: 15000, coords: [15.5076, 73.7768] },
+          { name: 'Taj Exotica Resort & Spa', tier: 'Luxury', area: 'Benaulim South Goa', rating: '4.9 ★', priceInr: 28000, coords: [15.2606, 73.9163] }
+        ]
+      },
+      {
+        name: 'Ladakh', emoji: '🏔️', season: 'May – Sep', region: 'India',
+        vibe: 'Turquoise Pangong & High Passes',
+        image: 'https://images.unsplash.com/photo-1652204597589-962156b9483d?auto=format&fit=crop&w=900&q=80',
+        center: [34.15, 77.75], zoom: 8,
+        currency: { code: 'INR', rateFromInr: 1, symbol: '₹' },
+        airport: { code: 'IXL', name: 'Leh Kushok Bakula Rimpochee', coords: [34.1359, 77.5465], duration: '1h 25m Direct (from DEL)', roundTripInr: 11500, airlines: 'IndiGo · Air India · Vistara' },
+        packing: ['Heavy windproof jacket & thermals', 'UV sunglasses & lip balm', 'Reusable water bottle', 'Power bank + offline maps', 'Govt ID & Inner Line Permit'],
+        places: [
+          { name: 'Pangong Tso Lake', tag: 'High Lake', desc: 'Color-changing cobalt salt lake at 14,270 ft in the Himalayas.', coords: [33.7595, 78.6674] },
+          { name: 'Nubra Valley & Hunder Dunes', tag: 'Desert', desc: 'Cold desert sand dunes & double-humped Bactrian camel rides.', coords: [34.5688, 77.4728] },
+          { name: 'Khardung La Pass', tag: 'Pass', desc: 'Iconic high-altitude Himalayan motorable pass above Leh.', coords: [34.2787, 77.6047] },
+          { name: 'Shanti Stupa & Leh Palace', tag: 'Monastery', desc: 'White hilltop peace dome overlooking Leh valley at sunset.', coords: [34.1739, 77.5750] },
+          { name: 'Magnetic Hill & Sangam', tag: 'Wonder', desc: 'Confluence of Indus & Zanskar rivers framed by red canyons.', coords: [34.1691, 77.3526] },
+          { name: 'Thiksey Monastery', tag: 'Culture', desc: '12-storey hilltop Tibetan Buddhist gompa with morning prayers.', coords: [34.0563, 77.6667] }
+        ],
+        hotels: [
+          { name: 'Zostel Leh / Cozy Homestay', tier: 'Value', area: 'Leh Main', rating: '4.5 ★', priceInr: 3500, coords: [34.1650, 77.5840] },
+          { name: 'The Grand Dragon Ladakh', tier: 'Boutique', area: 'Leh Town', rating: '4.8 ★', priceInr: 14500, coords: [34.1585, 77.5785] },
+          { name: 'Chamba Camp Thiksey', tier: 'Luxury', area: 'Thiksey Valley', rating: '4.9 ★', priceInr: 32000, coords: [34.0545, 77.6695] }
+        ]
+      },
+      {
+        name: 'Andaman', emoji: '🐚', season: 'Oct – May', region: 'India',
+        vibe: 'Emerald Reefs & White Sands',
+        image: 'https://images.unsplash.com/photo-1650451985907-d922213a17c3?auto=format&fit=crop&w=900&q=80',
+        center: [11.88, 92.85], zoom: 9,
+        currency: { code: 'INR', rateFromInr: 1, symbol: '₹' },
+        airport: { code: 'IXZ', name: 'Port Blair Veer Savarkar Airport', coords: [11.6412, 92.7297], duration: '2h 15m Direct (from MAA)', roundTripInr: 13500, airlines: 'IndiGo · Air India · Akasa' },
+        packing: ['Quick-dry swimwear & shorts', 'Coral-safe sunscreen', 'Waterproof mobile pouch', 'Motion-sickness tabs for ferry', 'Valid Govt Photo ID'],
+        places: [
+          { name: 'Radhanagar Beach (Havelock)', tag: 'Asia #1', desc: 'Powder-white sand curve framed by lush emerald rainforest.', coords: [11.9844, 92.9508] },
+          { name: 'Elephant Beach Snorkeling', tag: 'Reefs', desc: 'Sea walk, glass-bottom boat & vibrant shallow coral reefs.', coords: [11.9990, 92.9550] },
+          { name: 'Neil Island Natural Bridge', tag: 'Island', desc: 'Calm Laxmanpur sunsets & volcanic coral rock arch.', coords: [11.8256, 93.0470] },
+          { name: 'Cellular Jail Sound & Light', tag: 'History', desc: 'Historic freedom-struggle monument in Port Blair.', coords: [11.6746, 92.7484] },
+          { name: 'Ross Island Heritage Ruins', tag: 'Nature', desc: 'Banyan-draped colonial ruins with friendly spotted deer.', coords: [11.6758, 92.7623] },
+          { name: 'Chidiya Tapu Sunset Point', tag: 'Sunset', desc: 'Birdwatcher cove & dramatic golden Bay of Bengal views.', coords: [11.5094, 92.7072] }
+        ],
+        hotels: [
+          { name: 'SeaShell Coral Cove', tier: 'Value', area: 'Port Blair', rating: '4.4 ★', priceInr: 5500, coords: [11.6621, 92.7460] },
+          { name: 'Barefoot at Havelock', tier: 'Boutique', area: 'Radhanagar Beach', rating: '4.8 ★', priceInr: 16500, coords: [11.9822, 92.9522] },
+          { name: 'Taj Exotica Resort & Spa Andamans', tier: 'Luxury', area: 'Havelock Island', rating: '4.9 ★', priceInr: 36000, coords: [11.9765, 92.9540] }
+        ]
+      },
+      {
+        name: 'Jaipur', emoji: '🕌', season: 'Oct – Mar', region: 'India',
+        vibe: 'Pink Palaces, Forts & Royal Thalis',
+        image: 'https://images.unsplash.com/photo-1670570586106-c1bc75d94b46?auto=format&fit=crop&w=900&q=80',
+        center: [26.92, 75.82], zoom: 12,
+        currency: { code: 'INR', rateFromInr: 1, symbol: '₹' },
+        airport: { code: 'JAI', name: 'Jaipur International Airport', coords: [26.8242, 75.8122], duration: '1h 05m Direct (from DEL)', roundTripInr: 6500, airlines: 'IndiGo · Air India · SpiceJet' },
+        packing: ['Light cottons + light shawl', 'Comfortable fort-climbing shoes', 'Sunglasses & wide hat', 'Reusable water bottle', 'Extra bag for handicrafts'],
+        places: [
+          { name: 'Hawa Mahal (Palace of Winds)', tag: 'Iconic', desc: '953 carved pink sandstone windows glowing in morning sun.', coords: [26.9239, 75.8267] },
+          { name: 'Amber Fort & Sheesh Mahal', tag: 'Fort', desc: 'Hilltop Rajput fortress with sparkling mirror palace halls.', coords: [26.9855, 75.8513] },
+          { name: 'City Palace & Jantar Mantar', tag: 'Royal', desc: 'Peacock Gate courtyards & UNESCO astronomical sundials.', coords: [26.9258, 75.8237] },
+          { name: 'Nahargarh Fort Sunset', tag: 'Viewpoint', desc: 'Panoramic pink city skyline lights from Aravalli ridge.', coords: [26.9373, 75.8155] },
+          { name: 'Jal Mahal Water Palace', tag: 'Scenic', desc: 'Five-storey sandstone palace floating in Man Sagar Lake.', coords: [26.9530, 75.8461] },
+          { name: 'Johari & Bapu Bazaar', tag: 'Shopping', desc: 'Block-print textiles, mojari juttis, lac bangles & kachori.', coords: [26.9188, 75.8262] }
+        ],
+        hotels: [
+          { name: 'Zostel / Pearl Palace Heritage', tier: 'Value', area: 'Hathroi Fort', rating: '4.6 ★', priceInr: 3200, coords: [26.9147, 75.7995] },
+          { name: 'Samode Haveli Jaipur', tier: 'Boutique', area: 'Old City', rating: '4.8 ★', priceInr: 16000, coords: [26.9296, 75.8390] },
+          { name: 'Rambagh Palace by Taj', tier: 'Luxury', area: 'Bhawani Singh Rd', rating: '5.0 ★', priceInr: 48000, coords: [26.8982, 75.8082] }
+        ]
       }
     ];
 
@@ -1256,6 +1483,156 @@
           { title: 'Alleppey Houseboat Cruise', activities: ['Board private traditional Kettuvallam houseboat', 'Cruise palm-lined backwaters & village canals'], meals: 'Fresh Karimeen pearl-spot fish cooked onboard' },
           { title: 'Varkala Cliffs & Beach Sunset', activities: ['Morning Ayurvedic wellness massage', 'Sunset stroll along Varkala red cliffs & beach'], meals: 'Seafood platter & tender coconut' }
         ]
+      },
+      Switzerland: {
+        tagline: 'Alpine Peaks, Scenic Trains & Lakes',
+        tips: {
+          bestTime: 'May to September for green meadows & lakes; December to February for snow sports.',
+          packing: 'Layered windproof jacket, sturdy shoes, Type J adapter & sunglasses.',
+          visa: 'Schengen Tourist Visa required for Indian passport holders (apply 3–4 weeks early).'
+        },
+        daysPool: [
+          { title: 'Zurich Lakeside & Rhine Falls', activities: ['Arrive Zurich & stroll Bahnhofstrasse & Old Town', 'Afternoon excursion to thundering Rhine Falls'], meals: 'Warm Swiss fondue & local chocolate tasting' },
+          { title: 'Lucerne Bridge & Mt. Titlis', activities: ['Walk Chapel Bridge & Lion Monument in Lucerne', 'Ride rotating Titlis cable car & Ice Flyer'], meals: 'Swiss rösti & alpine berry tart' },
+          { title: 'Interlaken & Jungfraujoch Glacier', activities: ['Scenic GoldenPass train to Interlaken', 'Ascend Jungfraujoch Top of Europe snow plateau'], meals: 'Hot chocolate & mountain lodge lunch' },
+          { title: 'Zermatt & Matterhorn Views', activities: ['Ride Gornergrat cogwheel train facing Matterhorn', 'Leisurely stroll through car-free Zermatt village'], meals: 'Raclette & herbal alpine tea' },
+          { title: 'Lake Geneva & Departure', activities: ['Boat cruise past Chillon Castle & Jet d’Eau', 'Pick up Swiss watches & chocolates before flight'], meals: 'Lakeside pastry brunch' }
+        ]
+      },
+      Paris: {
+        tagline: 'Eiffel Sparkles, Cafés & Art',
+        tips: {
+          bestTime: 'April to June & September to October for mild café weather and blooms.',
+          packing: 'Comfortable walking shoes, light trench coat, Type E plug & crossbody bag.',
+          visa: 'Schengen Tourist Visa required for Indian passport holders.'
+        },
+        daysPool: [
+          { title: 'Eiffel Tower & Seine Sparkle', activities: ['Check in & picnic on Champ de Mars lawn', 'Evening Seine River boat cruise & Eiffel sparkles'], meals: 'Buttery croissants & cozy bistro dinner' },
+          { title: 'Louvre Art & Tuileries Walk', activities: ['Morning visit to the Louvre Museum masterpieces', 'Walk Champs-Élysées up to Arc de Triomphe'], meals: 'French onion soup & macarons at Ladurée' },
+          { title: 'Montmartre Artists & Sacré-Cœur', activities: ['Explore Montmartre cobblestone lanes & Place du Tertre', 'Sunset views from Sacré-Cœur Basilica steps'], meals: 'Sweet Nutella crepes & café au lait' },
+          { title: 'Disneyland Paris / Versailles Day', activities: ['Full day at Disneyland Paris or Versailles Palace', 'Evening shopping at Galeries Lafayette'], meals: 'Park treats & gourmet patisserie dinner' },
+          { title: 'Le Marais & Souvenir Farewell', activities: ['Browse Le Marais boutiques & Notre-Dame island', 'Airport transfer from CDG'], meals: 'Artisan baguette sandwiches & tarts' }
+        ]
+      },
+      Japan: {
+        tagline: 'Cherry Blossoms, Neon & Shrines',
+        tips: {
+          bestTime: 'March to May (sakura blossoms) & October to November (crimson autumn leaves).',
+          packing: 'Slip-on walking shoes, power bank, coin pouch & Type A adapter.',
+          visa: 'Japan Tourist Visa / e-Visa required for Indian citizens (~5–7 working days).'
+        },
+        daysPool: [
+          { title: 'Tokyo Asakusa & Shibuya Lights', activities: ['Explore Senso-ji Temple & Nakamise lane', 'Experience Shibuya Crossing & neon Shinjuku'], meals: 'Steaming ramen bowl & fluffy Japanese cheesecake' },
+          { title: 'Mount Fuji & Kawaguchiko Lakes', activities: ['Day trip to Mt. Fuji 5th Station & Chureito Pagoda', 'Cruise Lake Kawaguchiko with volcano backdrop'], meals: 'Hoto noodle soup & matcha ice cream' },
+          { title: 'Shinkansen to Kyoto Red Gates', activities: ['Bullet train ride to Kyoto', 'Walk Fushimi Inari Shrine’s vermilion torii gates'], meals: 'Kyoto bento box & ceremonial matcha' },
+          { title: 'Arashiyama Bamboo & Gion', activities: ['Morning stroll in Arashiyama Bamboo Grove', 'Evening walk through lantern-lit Gion district'], meals: 'Tempura platter & handmade udon' },
+          { title: 'Osaka Dotonbori & Departure', activities: ['Explore Osaka Castle park & Dotonbori canal', 'Pick up KitKats & souvenirs before flight'], meals: 'Crispy takoyaki & okonomiyaki' }
+        ]
+      },
+      Santorini: {
+        tagline: 'Blue Domes & Aegean Sunsets',
+        tips: {
+          bestTime: 'May to October for sunny Aegean skies and warm sea swims.',
+          packing: 'Breezy resort wear, flat sandals, UV sunglasses & Type C/F adapter.',
+          visa: 'Schengen Tourist Visa required for Indian passport holders.'
+        },
+        daysPool: [
+          { title: 'Fira Cliff Walk & Caldera Sunset', activities: ['Check into cliffside stay & stroll Fira lanes', 'Sunset cocktails overlooking the volcanic caldera'], meals: 'Fresh Greek salad, pita & grilled halloumi' },
+          { title: 'Oia Blue Domes & Castle Views', activities: ['Morning photo walk through Oia blue-domed alleys', 'Explore Ammoudi Bay & famous Oia sunset'], meals: 'Waterfront seafood pasta & baklava' },
+          { title: 'Caldera Catamaran Cruise', activities: ['Sail past White & Red beaches on a catamaran', 'Swim in volcanic hot springs & snorkel'], meals: 'Onboard Greek BBQ & local drinks' },
+          { title: 'Akrotiri & Black Sand Beach', activities: ['Visit ancient Minoan ruins at Akrotiri', 'Relax on Kamari volcanic black-sand beach'], meals: 'Souvlaki wraps & creamy tzatziki' },
+          { title: 'Imerovigli Breakfast & Farewell', activities: ['Balcony breakfast overlooking the Aegean', 'Pick up olive oil & ceramics before airport'], meals: 'Greek yogurt with honey & figs' }
+        ]
+      },
+      Vietnam: {
+        tagline: 'Limestone Bays & Lantern Towns',
+        tips: {
+          bestTime: 'February to April & September to November for pleasant weather north to south.',
+          packing: 'Light cottons, comfy shoes, rain shell & Type A/C adapter.',
+          visa: 'Vietnam E-Visa for Indian travelers (~3 working days online).'
+        },
+        daysPool: [
+          { title: 'Hanoi Old Quarter & Egg Coffee', activities: ['Walk Hoan Kiem Lake & Train Street', 'Evening cyclo ride & Thang Long water puppet show'], meals: 'Steaming Pho & Hanoi egg coffee' },
+          { title: 'Ha Long Bay Emerald Cruise', activities: ['Board overnight cruise through limestone karsts', 'Kayak Luon Cave & climb Titop Island viewpoint'], meals: 'Fresh seafood lunch & sunset deck snacks' },
+          { title: 'Da Nang & Golden Hands Bridge', activities: ['Fly to Da Nang & ride Ba Na Hills cable car', 'Walk the famous Golden Bridge held by stone hands'], meals: 'Banh Mi & grilled skewers' },
+          { title: 'Hoi An Lantern Ancient Town', activities: ['Coconut basket boat ride in Cam Thanh', 'Evening silk lantern boat release in Hoi An'], meals: 'Cao Lau noodles & mango smoothies' },
+          { title: 'Market Morning & Departure', activities: ['Tailor market & coffee bean shopping', 'Airport transfer for flight home'], meals: 'Vietnamese iced coffee & spring rolls' }
+        ]
+      },
+      Mauritius: {
+        tagline: 'Lagoon Resorts & Volcanic Peaks',
+        tips: {
+          bestTime: 'May to December for cool, dry tropical sunshine and calm lagoons.',
+          packing: 'Swimwear, water shoes, high-SPF sunblock & Type G/C adapter.',
+          visa: 'Free 60-day Visa on Arrival for Indian passport holders.'
+        },
+        daysPool: [
+          { title: 'Grand Baie Lagoon Arrival', activities: ['Resort check-in & first turquoise lagoon swim', 'Sunset stroll along Grand Baie promenade'], meals: 'Creole spiced dinner & tropical fruit juice' },
+          { title: 'Île aux Cerfs Catamaran Day', activities: ['Full-day catamaran sail to Île aux Cerfs', 'Snorkel reefs, parasail & relax on white sand'], meals: 'Island beach BBQ lunch onboard' },
+          { title: 'Chamarel Coloured Earths & Falls', activities: ['Visit Chamarel Seven Coloured Earths & waterfall', 'Stop at Grand Bassin sacred crater lake'], meals: 'Mauritian dholl puri & local curry' },
+          { title: 'Le Morne & Casela Adventure', activities: ['Scenic views near Le Morne underwater waterfall', 'Afternoon quad biking or beach spa session'], meals: 'Seafood platter overlooking the ocean' },
+          { title: 'Port Louis & Departure', activities: ['Stroll Caudan Waterfront & Umbrella Street', 'Shop Mauritian vanilla tea & souvenirs'], meals: 'Street-style gateau piment & biryani' }
+        ]
+      },
+      Goa: {
+        tagline: 'Golden Beaches, Shacks & Forts',
+        tips: {
+          bestTime: 'November to February for breezy sunny beaches and vibrant festivals.',
+          packing: 'Beachwear, sunglasses, sun hat, sunscreen & driving license.',
+          visa: 'No visa needed for domestic travel; carry valid Indian photo ID.'
+        },
+        daysPool: [
+          { title: 'Calangute Shack & Sunset Vibes', activities: ['Check in & unwind at Baga / Calangute Beach', 'Live music & sea-breeze dinner at a beach shack'], meals: 'Goan fish curry rice & masala prawns' },
+          { title: 'Fort Aguada & Water Sports', activities: ['Parasailing & jet-ski rides at Sinquerim', 'Explore 17th-century Fort Aguada lighthouse'], meals: 'Crispy calamari & chilled mocktails' },
+          { title: 'Old Goa & Fontainhas Heritage', activities: ['Walk colorful Latin Quarter Fontainhas lanes', 'Visit Basilica of Bom Jesus & Mandovi cruise'], meals: 'Bebinca dessert & Goan vindaloo' },
+          { title: 'South Goa Palolem Serenity', activities: ['Drive south to palm-fringed Palolem crescent bay', 'Kayak across calm waters to Butterfly Beach'], meals: 'Fresh grilled catch at sunset cafe' },
+          { title: 'Chapora Cliffs & Cashew Haul', activities: ['Morning views from Chapora Fort cliffs', 'Pick up Goan cashews & spices before flight'], meals: 'Chorizo pav & cold coffee' }
+        ]
+      },
+      Ladakh: {
+        tagline: 'Turquoise Pangong & High Passes',
+        tips: {
+          bestTime: 'May to September when mountain passes and Pangong Lake are open and sunny.',
+          packing: 'Warm thermals, windproof jacket, UV sunglasses, lip balm & photo ID.',
+          visa: 'No visa needed; Indian travelers need Inner Line Permit for Pangong/Nubra.'
+        },
+        daysPool: [
+          { title: 'Leh Acclimatization & Shanti Stupa', activities: ['Rest & hydrate in Leh upon arrival', 'Gentle sunset visit to Shanti Stupa & Leh Market'], meals: 'Hot thukpa soup & butter tea' },
+          { title: 'Magnetic Hill & Sangam Confluence', activities: ['Drive to Indus–Zanskar confluence & Pathar Sahib', 'Experience Magnetic Hill & Hall of Fame museum'], meals: 'Steaming momos & apricot juice' },
+          { title: 'Khardung La to Nubra Valley', activities: ['Cross snow-dusted Khardung La high pass', 'Double-humped camel ride on Hunder sand dunes'], meals: 'Ladakhi skyu & hot camp dinner' },
+          { title: 'Pangong Tso Cobalt Lake', activities: ['Scenic Shyok river drive to Pangong Tso', 'Stargazing beside the glowing blue Himalayan lake'], meals: 'Warm Maggi, soup & camp meals' },
+          { title: 'Thiksey Monastery & Farewell', activities: ['Cross Chang La back to Leh via Thiksey Gompa', 'Pick up pashmina & apricots before flight'], meals: 'Ladakhi café brunch in Leh' }
+        ]
+      },
+      Andaman: {
+        tagline: 'Emerald Reefs & White Sands',
+        tips: {
+          bestTime: 'October to May for calm ferry seas and crystal-clear scuba visibility.',
+          packing: 'Swimwear, reef-safe sunblock, waterproof phone pouch & ferry tabs.',
+          visa: 'No visa needed for Indian citizens; carry valid government photo ID.'
+        },
+        daysPool: [
+          { title: 'Port Blair & Cellular Jail', activities: ['Check in & visit Corbyn’s Cove Beach', 'Evening Sound & Light show at Cellular Jail'], meals: 'Fresh coconut water & island seafood platter' },
+          { title: 'Ferry to Havelock & Radhanagar', activities: ['Morning high-speed ferry to Havelock Island', 'Sunset swim at powdery Radhanagar Beach'], meals: 'Grilled lobster & coastal thali' },
+          { title: 'Elephant Beach Snorkeling Day', activities: ['Boat ride to Elephant Beach coral reefs', 'Guided snorkeling, sea walk or jet-skiing'], meals: 'Beachside fruit bowls & spiced fish curry' },
+          { title: 'Neil Island Natural Bridge', activities: ['Ferry to tranquil Neil Island', 'Explore Howrah Natural Bridge & Laxmanpur sunset'], meals: 'Island café dinner under palm trees' },
+          { title: 'Ross Island Ruins & Departure', activities: ['Return ferry & tour banyan-draped Ross Island', 'Shell & pearl souvenir shopping before flight'], meals: 'South Indian breakfast & cold brew' }
+        ]
+      },
+      Jaipur: {
+        tagline: 'Pink Palaces, Forts & Royal Thalis',
+        tips: {
+          bestTime: 'October to March for pleasant palace walks and breezy rooftop dinners.',
+          packing: 'Light cottons, comfy fort-walking shoes, sunglasses & evening shawl.',
+          visa: 'No visa needed for domestic travel; carry valid Indian photo ID.'
+        },
+        daysPool: [
+          { title: 'Hawa Mahal & Pink City Bazaars', activities: ['Sunrise photos opposite iconic Hawa Mahal', 'Walk Johari Bazaar & Bapu Bazaar markets'], meals: 'Pyaz kachori, lassi & masala chai' },
+          { title: 'Amber Fort & Jal Mahal', activities: ['Tour hilltop Amber Fort & Sheesh Mahal mirrors', 'Sunset photo stop at floating Jal Mahal palace'], meals: 'Traditional Rajasthani Dal Baati Churma thali' },
+          { title: 'City Palace & Nahargarh Sunset', activities: ['Explore City Palace courtyards & Jantar Mantar', 'Watch golden pink-city lights from Nahargarh Fort'], meals: 'Rooftop dinner overlooking lit palaces' },
+          { title: 'Block Printing & Chokhi Dhani', activities: ['Try heritage hand-block printing workshop', 'Evening folk dance & royal village feast'], meals: 'Ghevar dessert & millet rotis' },
+          { title: 'Albert Hall & Departure', activities: ['Morning visit to Albert Hall Museum & Patrika Gate', 'Pick up blue pottery & Bandhani textiles'], meals: 'Heritage haveli brunch' }
+        ]
       }
     };
 
@@ -1265,6 +1642,7 @@
     const state = {
       group: 'Couple',
       destination: 'Bali',
+      destFilter: 'All',
       nights: 5,
       budgetInr: 65000,
       interests: ['Beaches', 'Food', 'Relaxation'],
@@ -1553,6 +1931,13 @@
     function renderExplorerPanel() {
       const dest = getDestObj();
       el.explorerDestName.textContent = dest.name;
+
+      document.querySelectorAll('.dest-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.destFilter = btn.dataset.destFilter;
+          renderDestinationGrid();
+        });
+      });
 
       document.querySelectorAll('.explorer-tab').forEach((tab) => {
         const active = tab.dataset.tab === state.activeExplorerTab;
@@ -1848,18 +2233,33 @@
           renderGroupButtons();
           updateLiveSummary();
           renderBudgetSplit();
+          renderBookingSummary();
         });
       });
     }
 
     function renderDestinationGrid() {
-      el.destinationGrid.innerHTML = DESTINATIONS.map((dest) => {
+      const indiaSet = new Set(['Kashmir', 'Kerala', 'Goa', 'Ladakh', 'Andaman', 'Jaipur']);
+      const list = DESTINATIONS.filter((d) => {
+        if (state.destFilter === 'India') return indiaSet.has(d.name);
+        if (state.destFilter === 'International') return !indiaSet.has(d.name);
+        return true;
+      });
+
+      document.querySelectorAll('.dest-filter-btn').forEach((btn) => {
+        const active = btn.dataset.destFilter === state.destFilter;
+        btn.className = active
+          ? 'dest-filter-btn px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-pink-600 text-white cursor-pointer'
+          : 'dest-filter-btn px-2.5 py-1 rounded-full text-[11px] font-extrabold bg-slate-100 text-slate-600 hover:bg-pink-50 cursor-pointer';
+      });
+
+      el.destinationGrid.innerHTML = list.map((dest) => {
         const isSelected = state.destination === dest.name;
         const cardClass = isSelected
           ? 'bg-gradient-to-r from-pink-500 to-purple-600 text-white border-transparent shadow-lg scale-[1.02]'
           : 'bg-slate-50 hover:bg-pink-50 text-slate-700 border-slate-200';
         return `
-          <button type="button" data-destination="${dest.name}" class="hover-lift flex items-center gap-2 px-3 py-2.5 rounded-xl border-2 font-bold text-xs sm:text-sm cursor-pointer ${cardClass}">
+          <button type="button" data-destination="${dest.name}" class="hover-lift flex items-center gap-2 px-3 py-2 rounded-xl border-2 font-bold text-xs sm:text-sm cursor-pointer ${cardClass}">
             <span class="text-base">${dest.emoji}</span>
             <span class="truncate">${dest.name}</span>
           </button>
@@ -1890,6 +2290,7 @@
           renderNightsPills();
           updateLiveSummary();
           renderBudgetSplit();
+          renderBookingSummary();
         });
       });
     }
@@ -2481,6 +2882,13 @@ Return strictly JSON with title, totalPerPersonInr, days[] (exactly ${state.nigh
           state.activeMapLayer = btn.dataset.layer;
           updateLayerButtons();
           renderMapMarkers(true);
+        });
+      });
+
+      document.querySelectorAll('.dest-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.destFilter = btn.dataset.destFilter;
+          renderDestinationGrid();
         });
       });
 
