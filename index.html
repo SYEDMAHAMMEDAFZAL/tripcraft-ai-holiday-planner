@@ -732,6 +732,39 @@
         <span>🎉</span>
         <span id="consultant-thanks-text"></span>
       </div>
+
+      <!-- Google Sheets Sync Bar -->
+      <div class="mt-5 pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-extrabold border border-emerald-200">
+            📊 Google Sheet Ready
+          </span>
+          <a
+            href="https://docs.google.com/spreadsheets/d/1ViZw822uFZQF7P_nPUPPBb3TOqsmytT6r2FB-Xiranc/edit"
+            target="_blank"
+            rel="noopener"
+            class="font-bold text-purple-700 underline decoration-purple-300 hover:text-pink-600"
+          >
+            Open “TripCraft Bookings &amp; Leads” Sheet ↗
+          </a>
+          <span id="sheets-status-badge" class="text-slate-500 font-medium"></span>
+        </div>
+        <div class="flex items-center gap-2">
+          <input
+            id="sheets-webhook-input"
+            type="url"
+            placeholder="Paste Apps Script Web App URL (https://script.google.com/.../exec)"
+            class="w-full sm:w-72 px-3 py-1.5 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-purple-500"
+          />
+          <button
+            id="save-sheets-url-btn"
+            type="button"
+            class="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shrink-0 cursor-pointer"
+          >
+            Connect
+          </button>
+        </div>
+      </div>
     </section>
 
     <!-- FOOTER -->
@@ -823,6 +856,8 @@
     const ANTHROPIC_MODEL = 'claude-sonnet-4-6';
     const MAX_TOKENS = 1000;
     const ANTHROPIC_API_KEY = window.TRIPCRAFT_API_KEY || '';
+    // Paste your deployed Google Apps Script Web App URL here once published so every visitor syncs automatically:
+    const DEFAULT_SHEETS_WEBHOOK_URL = '';
 
     const GROUP_SVGS = {
       Couple: `
@@ -1327,6 +1362,9 @@
       leadPhone: document.getElementById('lead-phone'),
       consultantThanks: document.getElementById('consultant-thanks'),
       consultantThanksText: document.getElementById('consultant-thanks-text'),
+      sheetsStatusBadge: document.getElementById('sheets-status-badge'),
+      sheetsWebhookInput: document.getElementById('sheets-webhook-input'),
+      saveSheetsUrlBtn: document.getElementById('save-sheets-url-btn'),
       chatPanel: document.getElementById('chat-panel'),
       chatToggleBtn: document.getElementById('chat-toggle-btn'),
       closeChatBtn: document.getElementById('close-chat-btn'),
@@ -2367,6 +2405,24 @@ Return strictly JSON with title, totalPerPersonInr, days[] (exactly ${state.nigh
         el.bookConfirmDetails.textContent = `Thank you, ${name}! Your ${state.nights}-night ${dest.name} (${pkg}) reservation for ${travelers} traveler(s) starting ${date} at ${hotelName} (Est. ${formatInr(total)}) is logged. Confirmation details will be sent to ${email} and ${phone}.`;
         lastBookingSummaryText = `🎫 *TripCraft Booking Request (${refId})*\n👤 ${name} (${phone})\n📍 ${dest.name} · ${state.nights} Nights · ${travelers} Travelers\n📅 Start Date: ${date}\n✨ Package: ${pkg}\n🏨 Stay: ${hotelName}\n✈️ Route: ${state.departureHub} ➝ ${dest.airport.code}\n💰 Est. Total: ${formatInr(total)}${notes ? `\n📝 Notes: ${notes}` : ''}`;
 
+        syncToGoogleSheets({
+          type: 'Booking',
+          refId,
+          name,
+          phone,
+          email,
+          destination: dest.name,
+          crew: state.group,
+          nights: state.nights,
+          travelers,
+          startDate: date,
+          packageType: pkg,
+          hotel: hotelName,
+          flightRoute: `${state.departureHub} -> ${dest.airport.code}`,
+          totalInr: total,
+          notes
+        });
+
         el.bookingForm.classList.add('hidden');
         el.bookingConfirmation.classList.remove('hidden');
       });
@@ -2440,11 +2496,76 @@ Return strictly JSON with title, totalPerPersonInr, days[] (exactly ${state.nigh
       el.printBtn.addEventListener('click', () => window.print());
       el.copyWhatsappBtn.addEventListener('click', copyWhatsAppSummary);
 
+      function getSheetsWebhookUrl() {
+        return (localStorage.getItem('tripcraft_sheets_webhook') || DEFAULT_SHEETS_WEBHOOK_URL || '').trim();
+      }
+
+      function updateSheetsStatusUI() {
+        const url = getSheetsWebhookUrl();
+        if (url) {
+          el.sheetsWebhookInput.value = url;
+          el.sheetsStatusBadge.textContent = 'Live sync active ✅';
+          el.sheetsStatusBadge.className = 'text-emerald-600 font-bold';
+        } else {
+          el.sheetsStatusBadge.textContent = 'Paste Web App URL to enable live sync';
+          el.sheetsStatusBadge.className = 'text-slate-500 font-medium';
+        }
+      }
+
+      async function syncToGoogleSheets(payload) {
+        const url = getSheetsWebhookUrl();
+        if (!url) return false;
+        try {
+          await fetch(url, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          el.sheetsStatusBadge.textContent = `Synced ${payload.type} to Google Sheet ✅`;
+          el.sheetsStatusBadge.className = 'text-emerald-600 font-bold';
+          return true;
+        } catch (err) {
+          console.error('Google Sheets sync error:', err);
+          return false;
+        }
+      }
+
+      updateSheetsStatusUI();
+
+      el.saveSheetsUrlBtn.addEventListener('click', () => {
+        const url = el.sheetsWebhookInput.value.trim();
+        if (url) {
+          localStorage.setItem('tripcraft_sheets_webhook', url);
+        } else {
+          localStorage.removeItem('tripcraft_sheets_webhook');
+        }
+        updateSheetsStatusUI();
+      });
+
       el.consultantForm.addEventListener('submit', (e) => {
         e.preventDefault();
         const name = el.leadName.value.trim();
         const phone = el.leadPhone.value.trim();
         if (!name || !phone) return;
+        const dest = getDestObj();
+        syncToGoogleSheets({
+          type: 'Callback',
+          refId: 'CB-' + Math.floor(100000 + Math.random() * 900000),
+          name,
+          phone,
+          email: '',
+          destination: dest.name,
+          crew: state.group,
+          nights: state.nights,
+          travelers: state.bookTravelers.value || 2,
+          startDate: el.bookDate.value || '',
+          packageType: 'Callback Request',
+          hotel: state.selectedHotel ? state.selectedHotel.name : '',
+          flightRoute: `${state.departureHub} -> ${dest.airport.code}`,
+          totalInr: state.budgetInr,
+          notes: ''
+        });
         el.consultantThanksText.textContent = `Thank you, ${name}! A TripCraft travel consultant will reach out to you on ${phone} shortly to finalize your ${state.destination} holiday.`;
         el.consultantThanks.classList.remove('hidden');
         el.consultantForm.reset();
