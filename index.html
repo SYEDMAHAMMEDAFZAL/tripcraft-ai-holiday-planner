@@ -2558,7 +2558,7 @@ Return strictly JSON with title, totalPerPersonInr, days[] (exactly ${state.nigh
           destination: dest.name,
           crew: state.group,
           nights: state.nights,
-          travelers: state.bookTravelers.value || 2,
+          travelers: el.bookTravelers.value || 2,
           startDate: el.bookDate.value || '',
           packageType: 'Callback Request',
           hotel: state.selectedHotel ? state.selectedHotel.name : '',
